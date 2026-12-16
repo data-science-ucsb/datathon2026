@@ -25,13 +25,13 @@ const photo = (name: string) => ({
 const CHAPTERS = [
   {
     title: 'Form a team',
-    body: 'Bring a team of two to five, or find one at the team-finding social. Any student at any level can join, and it costs nothing.',
+    body: 'Bring a team of two to five, or find one at the team-finding social. Any student at any level can join!',
     image: 'team',
     alt: 'Students sharing snacks and drinks around a table at the datathon',
   },
   {
     title: 'Build for 36 hours',
-    body: 'Pick a track, open the dataset and get to work. Live workshops run through the weekend, and we keep the food coming.',
+    body: 'Pick a track and get to building on your favorite ideas with your friends. We have live workshops running through the weekend and great food coming!',
     image: 'build',
     alt: 'A full hall of students working on laptops',
   },
@@ -76,6 +76,18 @@ const ComingSoon: React.FC = () => {
           transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
+  const FAQS = [
+  {
+    q: 'What is the UCSB Datathon?',
+    a: 'A 36-hour hackathon at UC Santa Barbara, hosted by Data Science UCSB. Teams spend the weekend building projects on real, open-ended datasets, then present them to judges.',
+  },
+  { q: 'When is it?', a: "We're setting the 2027 dates now. They'll go up on this page along with registration." },
+  { q: 'Who can participate?', a: 'Any student with a passion for data and software. It is open to all university students in the United States.' },
+  { q: 'How big are teams?', a: 'Two to five people. Form your own team, or find one at our team-finding socials.' },
+  { q: 'Does it cost anything?', a: 'No. The datathon is free for every registered participant, and we provide food, swag and sponsor resources.' },
+  { q: 'Do I need experience?', a: 'No. Every experience level is welcome, and we run live workshops during the datathon.' },
+];
+
   const navLink =
     'rounded-full px-4 py-2.5 text-[15px] text-[#f6f4ee]/75 transition-colors hover:bg-[#f6f4ee]/[0.06] hover:text-[#f6f4ee]';
   const footLink = 'inline-block py-2 transition-colors hover:text-[#f6f4ee]';
@@ -96,6 +108,7 @@ const ComingSoon: React.FC = () => {
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           <a href="#weekend" className={navLink}>The weekend</a>
+          <a href="#faq" className={navLink}>FAQ</a>
           <Link to="/sponsor" className={navLink}>Sponsors</Link>
         </nav>
         <div className="justify-self-end">
@@ -216,6 +229,31 @@ const ComingSoon: React.FC = () => {
           </div>
         </section>
 
+        {/* FAQ */}
+        <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-[1312px] px-4 py-24 sm:px-8 lg:py-32">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+            <h2 id="faq-title" className="font-display text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[56px] lg:col-span-4">
+              Questions, answered
+            </h2>
+            <div className="divide-y divide-[#f6f4ee]/10 border-y border-[#f6f4ee]/10 lg:col-span-8">
+              {FAQS.map((item) => (
+                <details key={item.q} className="group">
+                  <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-xl transition-colors hover:text-[#fcd20f] [&::-webkit-details-marker]:hidden">
+                    {item.q}
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f6f4ee]/20 text-lg transition-transform duration-300 group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="max-w-[60ch] pb-6 text-[17px] leading-relaxed text-[#9aa0b4]">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Close: photo */}
         <section aria-labelledby="close-title" className="px-4 pb-4 sm:px-8">
           <div className="relative mx-auto flex min-h-[calc(100svh-32px)] max-w-[1280px] items-end overflow-hidden rounded-[28px]">
@@ -254,6 +292,7 @@ const ComingSoon: React.FC = () => {
             <h2 className="mb-2 text-sm font-medium text-[#f6f4ee]">Datathon</h2>
             <ul className="text-sm text-[#9aa0b4]">
               <li><a href="#weekend" className={footLink}>The weekend</a></li>
+              <li><a href="#faq" className={footLink}>FAQ</a></li>
               <li><Link to="/sponsor" className={footLink}>Sponsor us</Link></li>
               <li><Link to="/login" className={footLink}>Log in</Link></li>
             </ul>
