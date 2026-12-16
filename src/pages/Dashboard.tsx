@@ -139,11 +139,11 @@ const Dashboard: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="min-h-screen pt-24 px-6 flex items-center justify-center"
+        className="min-h-screen bg-[#151a2d] font-text pt-24 px-6 flex items-center justify-center"
       >
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400 text-lg">Loading your dashboard...</p>
+          <div className="w-16 h-16 border-4 border-[#fcd20f] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-[#9aa0b4] text-lg">Loading your dashboard...</p>
         </div>
       </motion.div>
     );

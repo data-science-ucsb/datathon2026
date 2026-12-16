@@ -34,7 +34,7 @@ const SPONSOR_RESOURCES = [
 const SponsorResourcesSection: React.FC = () => {
   return (
     <CollapsibleSection
-      title="Sponsor Resources"
+      title="Sponsor resources"
       subtitle="Exclusive APIs and tools provided by our sponsors"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -44,7 +44,7 @@ const SponsorResourcesSection: React.FC = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: index * 0.05 }}
-            className="group p-4 rounded-xl bg-gray-800/50 border border-white/10 hover:border-purple-500/50 hover:bg-gray-800/80 transition-all duration-200"
+            className="group p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fcd20f]/50 hover:bg-white/[0.07] transition-all duration-200"
           >
             <div className="flex items-start gap-3">
               <span className="text-2xl">{resource.logo}</span>
@@ -53,14 +53,14 @@ const SponsorResourcesSection: React.FC = () => {
                   <h4 className="font-bold text-sm">{resource.name}</h4>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
                     resource.type === 'API' 
-                      ? 'bg-blue-500/20 text-blue-400' 
+                      ? 'bg-[#273f87]/40 text-[#8fa8f0]' 
                       : 'bg-green-500/20 text-green-400'
                   }`}>
                     {resource.type}
                   </span>
                 </div>
                 <p 
-                  className="text-xs text-gray-400"
+                  className="text-xs text-[#9aa0b4]"
                   dangerouslySetInnerHTML={{ __html: resource.description }}
                 />
               </div>

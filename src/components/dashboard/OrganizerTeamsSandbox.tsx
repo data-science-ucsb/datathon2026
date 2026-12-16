@@ -49,21 +49,21 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.1 }}
-      className="bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden"
+      className="bg-[#1c2340] border border-white/10 rounded-3xl overflow-hidden"
     >
       <button
         onClick={onToggle}
         className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-10 h-10 bg-[#fcd20f]/15 rounded-full flex items-center justify-center">
+            <svg className="w-5 h-5 text-[#fcd20f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
           </div>
           <div className="text-left">
-            <h3 className="text-xl font-bold">Teams</h3>
-            <p className="text-sm text-gray-400">
+            <h3 className="font-display text-xl font-semibold tracking-tight">Teams</h3>
+            <p className="text-sm text-[#9aa0b4]">
               {teams.length} team{teams.length !== 1 ? 's' : ''} • {assignedMemberCount} participant{assignedMemberCount !== 1 ? 's' : ''} assigned
             </p>
           </div>
@@ -73,7 +73,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
           animate={{ rotate: isExpanded ? 180 : 0 }}
           transition={{ duration: 0.2 }}
         >
-          <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-6 h-6 text-[#9aa0b4]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         </motion.div>
@@ -94,10 +94,10 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                 <button
                   onClick={onCreateTeam}
                   disabled={isCreatingTeam}
-                  className={`px-6 py-3 rounded-lg font-medium transition flex items-center gap-2 ${
+                  className={`h-11 px-5 rounded-full text-sm font-semibold transition flex items-center gap-2 ${
                     isCreatingTeam
-                      ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                      : 'bg-purple-600 hover:bg-purple-700 text-white'
+                      ? 'bg-white/10 text-[#7d849b] cursor-not-allowed'
+                      : 'bg-[#fcd20f] hover:bg-[#ffdd3d] text-[#151a2d]'
                   }`}
                 >
                   {isCreatingTeam ? (
@@ -107,7 +107,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                       </svg>
-                      Create New Team
+                      Create new team
                     </>
                   )}
                 </button>
@@ -115,12 +115,12 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                 {teams.length > 0 && (
                   <button
                     onClick={onExportCSV}
-                    className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg text-sm font-medium transition flex items-center gap-2"
+                    className="h-11 px-5 rounded-full border border-white/20 text-white hover:bg-white/10 text-sm font-semibold transition flex items-center gap-2"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    Export Teams CSV
+                    Export teams CSV
                   </button>
                 )}
               </div>
@@ -143,20 +143,20 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                           exit={{ opacity: 0, scale: 0.95 }}
                           className={`p-4 rounded-xl border transition-all cursor-pointer ${
                             isSelected
-                              ? 'bg-blue-500/10 border-blue-500/50'
-                              : 'bg-gray-800/50 border-white/10 hover:border-white/20'
+                              ? 'bg-[#273f87]/25 border-[#273f87]/70'
+                              : 'bg-white/[0.04] border-white/10 hover:border-white/20'
                           }`}
                           onClick={() => onTeamSelect(isSelected ? null : team.id)}
                         >
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center text-purple-400 font-bold text-sm">
+                                <span className="w-8 h-8 bg-[#fcd20f]/15 rounded-full flex items-center justify-center text-[#fcd20f] font-bold text-sm">
                                   {team.teamNumber}
                                 </span>
                                 <h4 className="font-bold text-lg">{team.teamCode}</h4>
                               </div>
-                              <p className="text-xs text-gray-500 mt-1">
+                              <p className="text-xs text-[#7d849b] mt-1">
                                 {team.members.length} member{team.members.length !== 1 ? 's' : ''}
                               </p>
                             </div>
@@ -165,7 +165,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                                 e.stopPropagation();
                                 onDeleteTeam(team.id);
                               }}
-                              className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
+                              className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-all"
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -177,18 +177,18 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                             {team.members.map((member) => (
                               <div
                                 key={member.uid}
-                                className="flex items-center justify-between p-2 bg-gray-900/50 rounded-lg"
+                                className="flex items-center justify-between p-2 bg-[#1c2340] rounded-xl"
                               >
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-medium truncate">{member.name}</p>
-                                  <p className="text-xs text-gray-500 truncate">{member.email}</p>
+                                  <p className="text-xs text-[#7d849b] truncate">{member.email}</p>
                                 </div>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     onRemoveMember(team.id, member.uid);
                                   }}
-                                  className="p-1.5 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded transition-all ml-2"
+                                  className="p-1.5 text-[#9aa0b4] hover:text-red-400 hover:bg-red-500/10 rounded transition-all ml-2"
                                 >
                                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -198,7 +198,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                             ))}
 
                             {team.members.length === 0 && (
-                              <p className="text-sm text-gray-500 text-center py-2">No members yet</p>
+                              <p className="text-sm text-[#7d849b] text-center py-2">No members yet</p>
                             )}
                           </div>
 
@@ -219,12 +219,12 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                                   }}
                                   onFocus={() => onShowMemberSearchChange(true)}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="w-full px-3 py-2 bg-gray-900/50 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-blue-500 transition"
+                                  className="w-full px-3 py-2 bg-[#1c2340] border border-white/10 rounded-xl text-sm focus:outline-none focus:border-[#fcd20f]/60 transition"
                                 />
 
                                 {showMemberSearch && memberSearchTerm.trim() !== '' && (
                                   <div
-                                    className="absolute z-10 top-full left-0 right-0 mt-1 bg-gray-900 border border-white/10 rounded-lg shadow-xl max-h-48 overflow-y-auto"
+                                    className="absolute z-10 top-full left-0 right-0 mt-1 bg-[#1c2340] border border-white/10 rounded-xl shadow-xl max-h-48 overflow-y-auto"
                                     onClick={(e) => e.stopPropagation()}
                                   >
                                     {availableMembers.length > 0 ? (
@@ -236,7 +236,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                                         >
                                           <div>
                                             <p className="text-sm font-medium">{registration.name || 'Unknown'}</p>
-                                            <p className="text-xs text-gray-500">{registration.email}</p>
+                                            <p className="text-xs text-[#7d849b]">{registration.email}</p>
                                           </div>
                                           <svg className="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -244,12 +244,12 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                                         </button>
                                       ))
                                     ) : (
-                                      <p className="p-3 text-sm text-gray-500 text-center">No available participants found</p>
+                                      <p className="p-3 text-sm text-[#7d849b] text-center">No available participants found</p>
                                     )}
                                   </div>
                                 )}
                               </div>
-                              <p className="text-xs text-gray-500 mt-2">Only checked-in participants can be added to teams</p>
+                              <p className="text-xs text-[#7d849b] mt-2">Only checked-in participants can be added to teams</p>
                             </motion.div>
                           )}
                         </motion.div>
@@ -258,12 +258,12 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                   </AnimatePresence>
                 </div>
               ) : (
-                <div className="text-center py-12 text-gray-500">
-                  <svg className="w-12 h-12 mx-auto mb-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="text-center py-12 text-[#7d849b]">
+                  <svg className="w-12 h-12 mx-auto mb-4 text-[#5b6070]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                   <p>No teams created yet</p>
-                  <p className="text-sm mt-1">Click "Create New Team" to get started</p>
+                  <p className="text-sm mt-1">Click "Create new team" to get started</p>
                 </div>
               )}
             </div>

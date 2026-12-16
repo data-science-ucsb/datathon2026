@@ -9,3 +9,7 @@ export const LOCATION = "Loma Pelona Center";
 // and the navbar hides links to sections that don't exist yet.
 export const COMING_SOON = true;
 export const EVENT_YEAR = CURRENT_EVENT_YEAR;
+
+// Sponsors reach the team by email (the old sponsor inquiry form is gone).
+export const SPONSOR_EMAIL = 'datascience.ucsb@gmail.com';
+export const SPONSOR_MAILTO = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent(`Sponsoring UCSB Datathon ${EVENT_YEAR}`)}`;

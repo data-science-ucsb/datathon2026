@@ -399,10 +399,10 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
         }}
         className={`w-6 h-6 rounded border-2 flex items-center justify-center cursor-pointer transition-all duration-200 ${
           isLoading
-            ? 'border-blue-400 bg-blue-500/20'
+            ? 'border-[#8fa8f0] bg-[#273f87]/40'
             : isChecked
               ? 'border-green-500 bg-green-500'
-              : 'border-gray-500 bg-gray-800 hover:border-gray-400'
+              : 'border-[#5b6070] bg-[#232b4d] hover:border-[#9aa0b4]'
         }`}
       >
         {isLoading ? (
@@ -417,9 +417,9 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
   };
 
   return (
-    <div className="min-h-screen pt-24 px-6 pb-12">
+    <div className="min-h-screen bg-[#151a2d] font-text text-[#f6f4ee] pt-28 px-5 sm:px-8 pb-16">
       <Toaster position="top-center" />
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1248px] mx-auto">
         <OrganizerDashboardHeader
           onLogout={handleLogout}
           selectedYear={selectedYear}

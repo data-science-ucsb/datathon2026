@@ -41,7 +41,7 @@ const SUBMISSION_STEPS: SubmissionStep[] = [
 const SubmissionSection: React.FC = () => {
   return (
     <CollapsibleSection
-      title="How to Submit"
+      title="How to submit"
       subtitle="Follow these steps to submit your project on Devpost"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-4">
@@ -51,13 +51,13 @@ const SubmissionSection: React.FC = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
-            className="relative p-5 rounded-xl bg-gray-800/50 border border-white/10"
+            className="relative p-5 rounded-xl bg-white/[0.04] border border-white/10"
           >
             <div className="absolute -top-3 -left-3 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center font-bold text-sm">
               {item.step}
             </div>
             <h4 className="font-bold mb-2 mt-2">{item.title}</h4>
-            <p className="text-sm text-gray-400">{item.description}</p>
+            <p className="text-sm text-[#9aa0b4]">{item.description}</p>
             {item.url && (
               <a
                 href={item.url}
@@ -80,7 +80,7 @@ const SubmissionSection: React.FC = () => {
           href="https://datathon-2026-data4good.devpost.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-xl font-medium transition-colors"
+          className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#fcd20f] hover:bg-[#ffdd3d] text-[#151a2d] font-semibold transition-colors"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
