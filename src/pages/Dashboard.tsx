@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { CURRENT_EVENT_YEAR, eventYearOf, registrationsForYear, rollRegistrationToCurrentYear } from '../firebase/eventYear';
 import StudentDashboard from './StudentDashboard';
 import OrganizerDashboard from './OrganizerDashboard';
 import { motion } from 'framer-motion';
@@ -26,6 +27,8 @@ interface Registration {
   emailVerified: boolean;
   applicationCompleted: boolean;
   isCheckedIn?: boolean;
+  eventYear?: number;
+  pastEvents?: Record<string, Record<string, unknown>>;
 }
 
 const Dashboard: React.FC = () => {
@@ -35,6 +38,7 @@ const Dashboard: React.FC = () => {
   const [userRole, setUserRole] = useState<string>('student');
   const [userRegistration, setUserRegistration] = useState<Registration | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedYear, setSelectedYear] = useState<number>(CURRENT_EVENT_YEAR);
 
   useEffect(() => {
     if (!currentUser) {
@@ -54,6 +58,20 @@ const Dashboard: React.FC = () => {
 
         const userData = userDoc.data() as Registration;
         const role = userData?.role || 'student';
+
+        // A student from an earlier year starts a fresh application for this year.
+        // Their old registration is kept under pastEvents; the listener fires again after the update.
+        if (role === 'student' && eventYearOf(userData) < CURRENT_EVENT_YEAR) {
+          rollRegistrationToCurrentYear(currentUser.uid, userData).catch((error) => {
+            // e.g. Firestore rules refuse the update: show the old registration rather than spin forever.
+            console.error('Error moving registration to the current year:', error);
+            setUserRole(role);
+            setUserRegistration(userData);
+            setLoading(false);
+          });
+          return;
+        }
+
         setUserRole(role);
         setUserRegistration(userData);
         setLoading(false);
@@ -110,7 +128,13 @@ const Dashboard: React.FC = () => {
 
   // Route to appropriate dashboard based on role
   if (userRole === 'organizer') {
-    return <OrganizerDashboard registrations={registrations} />;
+    return (
+      <OrganizerDashboard
+        registrations={registrationsForYear(registrations, selectedYear)}
+        selectedYear={selectedYear}
+        onYearChange={setSelectedYear}
+      />
+    );
   }
 
   return (

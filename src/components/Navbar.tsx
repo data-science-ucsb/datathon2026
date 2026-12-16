@@ -3,10 +3,44 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { EVENT_NAME, COMING_SOON } from '../data';
 import { motion } from 'framer-motion';
+import Mark from './Mark';
+import { Button } from './ui/button';
 
 const Navbar: React.FC = () => {
   const { currentUser } = useAuth();
   const location = useLocation();
+
+  // The coming-soon page has its own header.
+  if (COMING_SOON && location.pathname === '/') return null;
+
+  // While the 2027 site is in coming-soon mode, every other page gets the 2027 header.
+  if (COMING_SOON) {
+    return (
+      <header className="font-text fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e3]/[0.06] bg-[#181715]/85 text-[#e8e8e3] backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-[1312px] items-center justify-between px-4 sm:px-8">
+          <Link to="/" className="flex items-center gap-2.5 py-2" aria-label="UCSB Datathon home">
+            <Mark />
+            <span className="font-display whitespace-nowrap text-lg tracking-tight">UCSB Datathon</span>
+          </Link>
+          {currentUser ? (
+            location.pathname !== '/dashboard' && (
+              <Button asChild variant="outline" size="sm" className="h-11 px-5">
+                <Link to="/dashboard">Dashboard</Link>
+              </Button>
+            )
+          ) : location.pathname === '/login' ? (
+            <Button asChild variant="outline" size="sm" className="h-11 px-5">
+              <Link to="/register">Create account</Link>
+            </Button>
+          ) : (
+            <Button asChild variant="outline" size="sm" className="h-11 px-5">
+              <Link to="/login">Log in</Link>
+            </Button>
+          )}
+        </div>
+      </header>
+    );
+  }
 
   return (
     <motion.nav
@@ -22,11 +56,11 @@ const Navbar: React.FC = () => {
             alt="Event Logo"
             className="w-10 h-10 object-contain rounded-lg shadow-lg shadow-blue-500/10"
           />
-          <span className="font-bold text-xl tracking-tight hidden sm:block">{COMING_SOON ? 'UCSB Datathon' : EVENT_NAME}</span>
+          <span className="font-bold text-xl tracking-tight hidden sm:block">{EVENT_NAME}</span>
         </Link>
 
         <div className="flex items-center gap-6">
-          {COMING_SOON ? null : location.pathname === '/' ? (
+          {location.pathname === '/' ? (
             <>
               <a href="#main" className="hover:text-blue-400 transition-colors">Home</a>
               <a href="#gallery" className="hover:text-blue-400 transition-colors">Pictures</a>
@@ -51,7 +85,7 @@ const Navbar: React.FC = () => {
             >
               Dashboard
             </Link>
-          ) : COMING_SOON ? null : (
+          ) : (
             <Link
               to="/register"
               className="px-4 py-2 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 backdrop-blur-xl border border-blue-500/30 hover:border-blue-400/50 text-blue-300 hover:text-blue-200 font-medium transition-all duration-300"

@@ -1,123 +1,277 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import dsLogo from '../assets/ds-logo.png';
-import { EVENT_YEAR, ARCHIVE_2026_URL } from '../data';
+import { Button } from '../components/ui/button';
+import Mark from '../components/Mark';
+import { EVENT_YEAR } from '../data';
 
-// Holding page for datathon.ucsdatascience.com while the 2027 event is being planned.
-// The theme name is left off on purpose: the 2027 theme hasn't been picked yet.
+/*
+  2027 coming-soon page (taste-skill deal)
+  kind: event page, site-kind other: real photographs from past datathons, flat colour, type
+  palette: paper-grey-brass on its inverse ground (warm black #181715, stone #e8e8e3, brass #bfb21a),
+    so it sits with the dark dashboard; the brass answers UCSB's gold.
+  type: Red Hat Display / Red Hat Text, display weight 400
+  hero: film frame (one rounded photo frame filling the first screen, words in a solid stone box at its foot)
+  moment: pinned chapters (three steps of the weekend; the photo changes with each step)
+  close: close-photo · footer: footer-columns · buttons: pill · mark: ring
+  Facts come from the 2026 FAQ (36 hours, free, teams of 2 to 5, workshops, food).
+*/
+
+const photo = (name: string) => ({
+  src: `/img/${name}-2000.webp`,
+  srcSet: `/img/${name}-960.webp 960w, /img/${name}-2000.webp 2000w`,
+});
+
+const CHAPTERS = [
+  {
+    title: 'Form a team',
+    body: 'Bring a team of two to five, or find one at the team-finding social. Any student at any level can join, and it costs nothing.',
+    image: 'team',
+    alt: 'Students sharing snacks and drinks around a table at the datathon',
+  },
+  {
+    title: 'Build for 36 hours',
+    body: 'Pick a track, open the dataset and get to work. Live workshops run through the weekend, and we keep the food coming.',
+    image: 'build',
+    alt: 'A full hall of students working on laptops',
+  },
+  {
+    title: 'Present what you found',
+    body: 'Every team demos its project to the judges at the end of the weekend, and the winners go home with prizes.',
+    image: 'present',
+    alt: 'A team presenting their project at the podium',
+  },
+] as const;
+
 const ComingSoon: React.FC = () => {
   const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const chaptersRef = useRef<HTMLElement>(null);
 
-  // The hero enters once on load; nothing else moves with the scroll.
+  // Pinned chapters: the section is two screens tall, its inner frame sticks, and the step follows scroll progress.
+  useEffect(() => {
+    const onScroll = () => {
+      const el = chaptersRef.current;
+      if (!el || window.innerWidth < 1024) return;
+      const rect = el.getBoundingClientRect();
+      const travel = el.offsetHeight - window.innerHeight;
+      const progress = Math.min(Math.max(-rect.top / Math.max(travel, 1), 0), 0.999);
+      setActive(Math.floor(progress * CHAPTERS.length));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   const enter = (delay: number) =>
     reduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 16 },
+          initial: { opacity: 0, y: 14 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+          transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
+  const navLink =
+    'rounded-full px-4 py-2.5 text-[15px] text-[#e8e8e3]/75 transition-colors hover:bg-[#e8e8e3]/[0.06] hover:text-[#e8e8e3]';
+  const footLink = 'inline-block py-2 transition-colors hover:text-[#e8e8e3]';
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gray-950">
-      {/* Same quiet glow as the current theme */}
-      <div className="pointer-events-none absolute -top-32 -left-32 h-[28rem] w-[28rem] rounded-full bg-blue-600/15 blur-[140px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[24rem] w-[24rem] rounded-full bg-purple-600/10 blur-[140px]" />
-
-      <section
-        aria-labelledby="coming-soon-title"
-        className="relative mx-auto grid min-h-screen max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-16 pt-32 lg:grid-cols-12 lg:gap-16 lg:pt-24"
+    <div className="font-text bg-[#181715] text-[#e8e8e3] antialiased">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#bfb21a] focus:px-4 focus:py-2 focus:text-[#181715]"
       >
-        {/* Copy */}
-        <div className="lg:col-span-6">
-          <motion.div {...enter(0)} className="mb-10">
-          <a
-            href="https://datascienceucsb.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-2 pr-5 transition-colors hover:border-white/25"
-          >
-            <img src={dsLogo} alt="" className="h-8 w-8 object-contain" />
-            <span className="text-sm text-gray-300 transition-colors group-hover:text-white">
-              Hosted by Data Science UCSB
-            </span>
-          </a>
-          </motion.div>
+        Skip to content
+      </a>
 
-          <motion.p
-            {...enter(0.05)}
-            className="mono mb-5 flex items-center gap-2 text-sm uppercase tracking-[0.25em] text-blue-400"
-          >
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-500" />
-            </span>
-            Coming soon
-          </motion.p>
-
-          <motion.h1
-            {...enter(0.1)}
-            id="coming-soon-title"
-            className="mb-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-white md:text-7xl"
-          >
-            UCSB Datathon <span className="gradient-text">{EVENT_YEAR}</span>
-          </motion.h1>
-
-          <motion.p {...enter(0.15)} className="mb-4 max-w-xl text-lg leading-relaxed text-gray-300 md:text-xl">
-            A 36-hour data hackathon at UC Santa Barbara, where student teams build projects on real
-            datasets over one weekend.
-          </motion.p>
-          <motion.p {...enter(0.2)} className="mb-10 max-w-xl text-base leading-relaxed text-gray-500">
-            We're setting the dates, theme and tracks now. Registration opens here once they're
-            final.
-          </motion.p>
-
-          <motion.div {...enter(0.25)} className="flex flex-col gap-4 sm:flex-row">
-            <Link
-              to="/sponsor"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-blue-600 px-7 py-3 text-base font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-500 active:translate-y-0 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-            >
-              Sponsor the {EVENT_YEAR} event
-            </Link>
-            <a
-              href={ARCHIVE_2026_URL}
-              className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 px-7 py-3 text-base font-semibold text-gray-200 transition-all hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/5 active:translate-y-0 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-            >
-              See the 2026 event
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-                &rarr;
-              </span>
-            </a>
-          </motion.div>
+      <header className="mx-auto flex h-[72px] max-w-[1312px] items-center justify-between px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Link to="/" className="flex items-center gap-2.5 justify-self-start py-2" aria-label="UCSB Datathon home">
+          <Mark />
+          <span className="font-display whitespace-nowrap text-lg tracking-tight">UCSB Datathon</span>
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <a href="#weekend" className={navLink}>The weekend</a>
+          <Link to="/sponsor" className={navLink}>Sponsors</Link>
+        </nav>
+        <div className="justify-self-end">
+          <Button asChild variant="outline" size="sm" className="h-11 px-5">
+            <Link to="/login">Log in</Link>
+          </Button>
         </div>
+      </header>
 
-        {/* A real photo from a past datathon */}
-        <motion.div
-          {...(reduceMotion
-            ? {}
-            : {
-                initial: { opacity: 0, scale: 0.98 },
-                animate: { opacity: 1, scale: 1 },
-                transition: { duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] as const },
-              })}
-          className="lg:col-span-6"
-        >
-          <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-black/50">
+      <main id="main">
+        {/* Hero: film frame */}
+        <section aria-labelledby="hero-title" className="px-4 pb-4 sm:px-8">
+          <motion.div
+            {...(reduceMotion
+              ? {}
+              : {
+                  initial: { opacity: 0, scale: 0.985 },
+                  animate: { opacity: 1, scale: 1 },
+                  transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
+                })}
+            className="relative mx-auto h-[calc(100svh-88px)] min-h-[600px] max-w-[1280px] overflow-hidden rounded-[28px] bg-[#242321]"
+          >
             <img
-              src="/coming-soon-hall.webp"
-              srcSet="/coming-soon-hall-800.webp 800w, /coming-soon-hall.webp 1800w"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              width={1800}
-              height={1200}
-              alt="Students working on laptops in a full hall at a past UCSB datathon"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              {...photo('hall')}
+              sizes="(min-width: 1312px) 1280px, 100vw"
+              alt="A packed hall of students at the UCSB datathon, with a speaker at the front"
+              fetchPriority="high"
+              className="absolute inset-x-0 top-0 h-[58%] w-full object-cover object-[60%_80%] sm:inset-0 sm:h-full sm:object-center"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-950/50 via-transparent to-transparent" />
+            <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-[600px]">
+              <div className="rounded-[20px] bg-[#e8e8e3] p-6 text-[#181715] sm:p-10">
+                <motion.p {...enter(0.15)} className="mb-4 flex items-center gap-2 text-sm font-medium">
+                  <span className="h-2 w-2 rounded-full bg-[#bfb21a] ring-4 ring-[#bfb21a]/25" aria-hidden="true" />
+                  Coming soon · Hosted by Data Science UCSB
+                </motion.p>
+                <motion.h1
+                  {...enter(0.22)}
+                  id="hero-title"
+                  className="font-display mb-4 text-[40px] font-normal leading-[1.02] tracking-[-0.035em] sm:text-[72px]"
+                >
+                  UCSB Datathon {EVENT_YEAR}
+                </motion.h1>
+                <motion.p {...enter(0.3)} className="mb-7 max-w-[42ch] text-[17px] leading-relaxed text-[#5c5b56]">
+                  A free 36-hour data hackathon at UC Santa Barbara. We're setting the dates and the theme now, and
+                  registration opens on this page.
+                </motion.p>
+                <motion.div {...enter(0.38)} className="flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="bg-[#181715] text-[#e8e8e3] shadow-none hover:bg-[#2c2b28] focus-visible:ring-offset-[#e8e8e3]"
+                  >
+                    <Link to="/sponsor">Sponsor the datathon</Link>
+                  </Button>
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="border-[#181715]/20 text-[#181715] hover:border-[#181715]/45 hover:bg-[#181715]/[0.05] focus-visible:ring-offset-[#e8e8e3]"
+                  >
+                    <a href="#weekend">See the weekend</a>
+                  </Button>
+                </motion.div>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* Pinned chapters: the weekend in three steps */}
+        <section id="weekend" ref={chaptersRef} aria-labelledby="weekend-title" className="relative lg:h-[200vh]">
+          <div className="mx-auto max-w-[1312px] px-4 py-24 sm:px-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:py-0">
+            <div className="grid w-full grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-5 lg:self-center">
+                <h2 id="weekend-title" className="font-display mb-10 text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[56px]">
+                  How the weekend runs
+                </h2>
+                <ol className="space-y-2">
+                  {CHAPTERS.map((chapter, i) => {
+                    const isActive = active === i;
+                    return (
+                      <li
+                        key={chapter.title}
+                        className={`rounded-2xl border p-6 transition-[background-color,border-color,opacity] duration-500 ${
+                          isActive ? 'border-[#e8e8e3]/15 bg-[#242321]' : 'border-transparent lg:opacity-55'
+                        }`}
+                      >
+                        <h3 className="font-display mb-2 flex items-baseline gap-3 text-2xl tracking-[-0.02em]">
+                          <span className="text-base text-[#bfb21a]">0{i + 1}</span>
+                          {chapter.title}
+                        </h3>
+                        <p className="text-[16px] leading-relaxed text-[#91908d]">{chapter.body}</p>
+                        {/* On narrow screens each step carries its own photo */}
+                        <div className="mt-5 overflow-hidden rounded-2xl lg:hidden">
+                          <img {...photo(chapter.image)} sizes="100vw" alt={chapter.alt} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+              <div className="relative hidden lg:col-span-7 lg:block">
+                <div className="group relative aspect-[4/3] overflow-hidden rounded-[24px]">
+                  {CHAPTERS.map((chapter, i) => (
+                    <img
+                      key={chapter.image}
+                      {...photo(chapter.image)}
+                      sizes="(min-width: 1024px) 60vw, 100vw"
+                      alt={active === i ? chapter.alt : ''}
+                      aria-hidden={active !== i}
+                      className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ${
+                        reduceMotion ? 'duration-0' : 'duration-700'
+                      } group-hover:scale-[1.02] ${active === i ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.div>
-      </section>
-    </main>
+        </section>
+
+        {/* Close: photo */}
+        <section aria-labelledby="close-title" className="px-4 pb-4 sm:px-8">
+          <div className="relative mx-auto flex min-h-[calc(100svh-32px)] max-w-[1280px] items-end overflow-hidden rounded-[28px]">
+            <img
+              {...photo('group')}
+              sizes="(min-width: 1312px) 1280px, 100vw"
+              alt="Organizers, judges and students together after the awards"
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#181715] via-[#181715]/40 to-transparent" />
+            <div className="relative w-full p-6 sm:p-12">
+              <h2 id="close-title" className="font-display mb-6 max-w-[16ch] text-[40px] leading-[1.02] tracking-[-0.035em] sm:text-[72px]">
+                Meet the students who build with your data
+              </h2>
+              <p className="mb-8 max-w-[46ch] text-[17px] leading-relaxed text-[#e8e8e3]/85">
+                Sponsors fund the prizes and the food, bring mentors and datasets, and see every project at the demos.
+              </p>
+              <Button asChild size="lg">
+                <Link to="/sponsor">Become a sponsor</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="mx-auto max-w-[1312px] px-4 pb-10 pt-16 sm:px-8">
+        <div className="grid grid-cols-1 gap-10 border-t border-[#e8e8e3]/10 pt-10 sm:grid-cols-3">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <Mark />
+              <span className="font-display text-lg">UCSB Datathon {EVENT_YEAR}</span>
+            </div>
+            <p className="max-w-[32ch] text-sm leading-relaxed text-[#91908d]">A free 36-hour data hackathon at UC Santa Barbara.</p>
+          </div>
+          <nav aria-label="Datathon">
+            <h2 className="mb-2 text-sm font-medium text-[#e8e8e3]">Datathon</h2>
+            <ul className="text-sm text-[#91908d]">
+              <li><a href="#weekend" className={footLink}>The weekend</a></li>
+              <li><Link to="/sponsor" className={footLink}>Sponsor us</Link></li>
+              <li><Link to="/login" className={footLink}>Log in</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Data Science UCSB">
+            <h2 className="mb-2 text-sm font-medium text-[#e8e8e3]">Data Science UCSB</h2>
+            <ul className="text-sm text-[#91908d]">
+              <li>
+                <a href="https://datascienceucsb.org" target="_blank" rel="noopener noreferrer" className={footLink}>
+                  datascienceucsb.org
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </footer>
+    </div>
   );
 };
 

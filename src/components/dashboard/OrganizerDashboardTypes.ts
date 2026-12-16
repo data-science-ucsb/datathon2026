@@ -17,6 +17,7 @@ export interface Registration {
   emailVerified?: boolean;
   applicationCompleted?: boolean;
   isCheckedIn?: boolean;
+  eventYear?: number;
 }
 
 export interface TeamMember {
@@ -31,6 +32,7 @@ export interface Team {
   teamCode: string;
   members: TeamMember[];
   createdAt: string;
+  eventYear?: number;
 }
 
 export interface OrganizerStats {

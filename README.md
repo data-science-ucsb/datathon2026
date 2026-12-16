@@ -18,20 +18,29 @@ Firebase keys come from `VITE_FIREBASE_*` env vars (set in Vercel, or in a local
 and the navbar hides the section and registration links. Set it to `false` once the 2027 site is ready (and update `EVENT_DATE`,
 `LOCATION`, and the theme in `EVENT_NAME`, which still hold the 2026 values).
 
-## Archiving the 2026 site at 2026.datathon.ucsdatascience.com
+## Event years in Firebase
 
-The 2026 site lives on as a frozen branch, served on its own subdomain by the same Vercel project.
+Registrations and teams carry an `eventYear` field (`src/firebase/eventYear.ts`). Docs from 2026 have no
+field and count as 2026. New sign-ups and new teams get `CURRENT_EVENT_YEAR` (2027).
 
-1. Create the archive branch from the last 2026 commit:
-   `git push origin 5cbd6cf:refs/heads/archive-2026`
-2. Vercel → this project → Settings → Domains → Add `2026.datathon.ucsdatascience.com`, and set its
-   Git branch to `archive-2026`.
-3. Branch domains build with the **Preview** environment, so make sure the `VITE_FIREBASE_*` variables
-   are enabled for Preview (Settings → Environment Variables), then redeploy `archive-2026`.
-4. At the DNS provider for `ucsdatascience.com`, add the record Vercel shows (normally
-   `CNAME 2026.datathon → cname.vercel-dns.com`).
-5. Firebase console → Authentication → Settings → Authorized domains → add
-   `2026.datathon.ucsdatascience.com` so login still works on the archive.
+- A 2026 student who logs in is moved to 2027 on the same `registrations/{uid}` doc: their 2026 fields are
+  copied to `pastEvents.2026`, and they start a fresh application (prefilled with their profile).
+- The organizer dashboard has a 2027 / 2026 picker. Teams created in a year's view belong to that year.
+
+## Testing the registration flow locally
+
+```bash
+npx firebase-tools emulators:start --only auth,firestore --project demo-datathon
+VITE_USE_FIREBASE_EMULATORS=true VITE_FIREBASE_PROJECT_ID=demo-datathon VITE_FIREBASE_API_KEY=fake npm run dev
+```
+
+The emulator uses open security rules, so it doesn't test the real Firestore rules (they aren't in this repo).
+
+## Archiving the 2026 site (later)
+
+Postponed. When it's time: push a frozen branch from commit `5cbd6cf`, attach `2026.datathon.ucsdatascience.com`
+to that branch in Vercel (Settings → Domains), add the CNAME Vercel shows, and add the subdomain to Firebase
+Auth's authorized domains.
 
 ## UI skill
 
