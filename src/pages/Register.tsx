@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
-import { CURRENT_EVENT_YEAR } from '../firebase/eventYear';
+import { CURRENT_EVENT_YEAR, registrationsCollection } from '../firebase/eventYear';
 import { db, auth } from '../firebase/config';
 import { signOut } from 'firebase/auth';
 import toast, { Toaster } from 'react-hot-toast';
@@ -62,7 +62,7 @@ const Register: React.FC = () => {
       const userCredential = await signup(email, password);
 
       // Save user data to Firestore
-      await setDoc(doc(db, 'registrations', userCredential.user.uid), {
+      await setDoc(doc(db, registrationsCollection(), userCredential.user.uid), {
         uid: userCredential.user.uid,
         email: email,
         status: 'incomplete',

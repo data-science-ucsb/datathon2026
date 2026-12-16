@@ -5,7 +5,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { ClipLoader } from 'react-spinners';
 import { nanoid } from 'nanoid';
 import { db } from '../firebase/config';
-import { eventYearOf } from '../firebase/eventYear';
+import { registrationsCollection, teamsCollection } from '../firebase/eventYear';
 import { useAuth } from '../contexts/AuthContext';
 import OrganizerDashboardHeader from '../components/dashboard/OrganizerDashboardHeader';
 import OrganizerStatsOverview from '../components/dashboard/OrganizerStatsOverview';
@@ -43,10 +43,9 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'teams'), (snapshot) => {
+    const unsubscribe = onSnapshot(collection(db, teamsCollection(selectedYear)), (snapshot) => {
       const teamsData: Team[] = [];
       snapshot.forEach((teamDoc) => {
-        if (eventYearOf(teamDoc.data()) !== selectedYear) return;
         teamsData.push({
           id: teamDoc.id,
           ...teamDoc.data()
@@ -86,7 +85,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
     try {
       setLoadingCheckIn((previous) => ({ ...previous, [uid]: true }));
 
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(selectedYear), uid), {
         isCheckedIn: newStatus
       });
 
@@ -119,7 +118,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
       setIsCreatingTeam(true);
       const teamNumber = getNextTeamNumber();
       const teamCode = nanoid(6).toUpperCase();
-      await addDoc(collection(db, 'teams'), {
+      await addDoc(collection(db, teamsCollection(selectedYear)), {
         teamNumber: teamNumber,
         teamCode: teamCode,
         members: [],
@@ -139,7 +138,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
     if (!confirm('Are you sure you want to delete this team?')) return;
 
     try {
-      await deleteDoc(doc(db, 'teams', teamId));
+      await deleteDoc(doc(db, teamsCollection(selectedYear), teamId));
       if (selectedTeamId === teamId) setSelectedTeamId(null);
       toast.success('Team deleted!');
     } catch (error) {
@@ -172,7 +171,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
         email: member.email
       };
 
-      await updateDoc(doc(db, 'teams', teamId), {
+      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
         members: [...team.members, newMember]
       });
 
@@ -191,7 +190,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
 
     try {
       const updatedMembers = team.members.filter((member) => member.uid !== memberUid);
-      await updateDoc(doc(db, 'teams', teamId), {
+      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
         members: updatedMembers
       });
       toast.success('Member removed!');

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
-import { CURRENT_EVENT_YEAR } from '../firebase/eventYear';
+import { CURRENT_EVENT_YEAR, registrationsCollection } from '../firebase/eventYear';
 import { db } from '../firebase/config';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -30,7 +30,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     // Load existing draft data if available
     const loadDraft = async () => {
       try {
-        const userDoc = await getDoc(doc(db, 'registrations', uid));
+        const userDoc = await getDoc(doc(db, registrationsCollection(), uid));
         if (userDoc.exists()) {
           const data = userDoc.data();
           setName(data.name || '');
@@ -59,7 +59,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     setError('');
 
     try {
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(), uid), {
         name: name || null,
         school: school || null,
         year: year || null,
@@ -97,7 +97,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     setError('');
 
     try {
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(), uid), {
         name,
         school,
         year,

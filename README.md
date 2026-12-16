@@ -20,12 +20,22 @@ and the navbar hides the section and registration links. Set it to `false` once 
 
 ## Event years in Firebase
 
-Registrations and teams carry an `eventYear` field (`src/firebase/eventYear.ts`). Docs from 2026 have no
-field and count as 2026. New sign-ups and new teams get `CURRENT_EVENT_YEAR` (2027).
+Each year has its own collections (`src/firebase/eventYear.ts`), so a new year never changes an older year's data:
 
-- A 2026 student who logs in is moved to 2027 on the same `registrations/{uid}` doc: their 2026 fields are
-  copied to `pastEvents.2026`, and they start a fresh application (prefilled with their profile).
-- The organizer dashboard has a 2027 / 2026 picker. Teams created in a year's view belong to that year.
+| Year | Registrations | Teams |
+|---|---|---|
+| 2026 | `registrations/{uid}` | `teams/{id}` |
+| 2027 | `registrations_2027/{uid}` | `teams_2027/{id}` |
+
+- New sign-ups go to `registrations_2027`. Everyone registers again for 2027: when a 2026 student logs in,
+  they get a fresh, empty 2027 registration and their 2026 doc is left as it was.
+- Organizer roles set on a 2026 account still count, so existing organizers don't need a 2027 doc.
+- The organizer dashboard has a 2027 / 2026 picker that switches which collections it reads and writes.
+- For a later year, bump `CURRENT_EVENT_YEAR` and add it to `EVENT_YEARS`.
+
+**Before launch, add Firestore rules for `registrations_2027` and `teams_2027`** in the Firebase console,
+copied from the existing `registrations` and `teams` rules (students create and update their own doc,
+organizers read everything and update check-in, teams as today).
 
 ## Testing the registration flow locally
 
