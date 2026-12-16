@@ -29,3 +29,7 @@ firestore-debug.log
 ui-debug.log
 firestore.rules
 
+
+# Agent skills (install locally with: npx skills add Leonxlnx/taste-skill)
+/.agents/
+/.claude/skills/

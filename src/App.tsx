@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
+import ComingSoon from './pages/ComingSoon';
+import { COMING_SOON } from './data';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -61,7 +63,7 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location}>
-        <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
+        <Route path="/" element={<AnimatedPage>{COMING_SOON ? <ComingSoon /> : <Home />}</AnimatedPage>} />
         <Route path="/sponsor" element={<AnimatedPage><SponsorContact /></AnimatedPage>} />
         <Route path="/login" element={<AnimatedPage><Login /></AnimatedPage>} />
         <Route path="/register" element={<AnimatedPage><Register /></AnimatedPage>} />
