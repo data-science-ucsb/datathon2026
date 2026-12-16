@@ -33,9 +33,9 @@ Each year has its own collections (`src/firebase/eventYear.ts`), so a new year n
 - The organizer dashboard has a 2027 / 2026 picker that switches which collections it reads and writes.
 - For a later year, bump `CURRENT_EVENT_YEAR` and add it to `EVENT_YEARS`.
 
-**Before launch, add Firestore rules for `registrations_2027` and `teams_2027`** in the Firebase console,
-copied from the existing `registrations` and `teams` rules (students create and update their own doc,
-organizers read everything and update check-in, teams as today).
+**Before launch, paste `docs/firestore.reference.rules` into the Firebase console** (Firestore > Rules). It adds
+`registrations_2027` and `teams_2027` with the same rules as 2026, and lets an organizer role on either year's
+registration count. The repo's root `firestore.rules` is gitignored; `docs/` holds the reference copy.
 
 ## Testing the registration flow locally
 
