@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { CURRENT_EVENT_YEAR, registrationsCollection } from '../firebase/eventYear';
 import { db } from '../firebase/config';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -29,7 +30,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     // Load existing draft data if available
     const loadDraft = async () => {
       try {
-        const userDoc = await getDoc(doc(db, 'registrations', uid));
+        const userDoc = await getDoc(doc(db, registrationsCollection(), uid));
         if (userDoc.exists()) {
           const data = userDoc.data();
           setName(data.name || '');
@@ -58,7 +59,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     setError('');
 
     try {
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(), uid), {
         name: name || null,
         school: school || null,
         year: year || null,
@@ -96,7 +97,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
     setError('');
 
     try {
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(), uid), {
         name,
         school,
         year,
@@ -126,9 +127,9 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
 
   if (initialLoad) {
     return (
-      <div className="bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-8 flex items-center justify-center min-h-[400px]">
+      <div className="font-text bg-[#1a2038] border border-[#f6f4ee]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#f6f4ee] flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-12 h-12 border-4 border-[#fcd20f] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-400">Loading application...</p>
         </div>
       </div>
@@ -136,13 +137,13 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
   }
 
   return (
-    <div className="bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+    <div className="font-text bg-[#1a2038] border border-[#f6f4ee]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#f6f4ee]">
       <Toaster position="top-center" />
 
       <div className="mb-6">
-        <h2 className="text-2xl font-bold mb-2">Complete Your Application</h2>
-        <p className="text-gray-400">Fill out the details below to complete your registration for Data4Good 2026</p>
-        <p className="text-sm text-blue-400 mt-2">💡 Your progress is automatically saved as you fill out the form</p>
+        <h2 className="font-display text-[34px] leading-tight tracking-[-0.03em] mb-2">Complete your application</h2>
+        <p className="text-[#9aa0b4]">Tell us about yourself to finish registering for UCSB Datathon {CURRENT_EVENT_YEAR}.</p>
+        <p className="text-sm text-[#fcd20f] mt-2">Use “Save and exit” to keep a draft and finish later.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -154,7 +155,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="John Doe"
             />
           </div>
@@ -166,7 +167,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={school}
               onChange={(e) => setSchool(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="UC Santa Barbara"
             />
           </div>
@@ -179,7 +180,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={year}
               onChange={(e) => setYear(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             >
               <option value="">Select Year</option>
               <option value="Freshman">Freshman</option>
@@ -198,7 +199,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={major}
               onChange={(e) => setMajor(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="Computer Science"
             />
           </div>
@@ -210,7 +211,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-            className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             placeholder="1234567890"
           />
         </div>
@@ -220,7 +221,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
           <textarea
             value={dietaryRestrictions}
             onChange={(e) => setDietaryRestrictions(e.target.value)}
-            className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             placeholder="e.g., Vegetarian, Vegan, Gluten-Free, Nut Allergy, etc."
             rows={2}
           />
@@ -232,7 +233,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             value={hasTeam}
             onChange={(e) => setHasTeam(e.target.value)}
             required
-            className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
           >
             <option value="">Select an option</option>
             <option value="yes">Yes, I have a team</option>
@@ -258,13 +259,13 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
                   onChange={(e) => setHackathonExperience(Number(e.target.value))}
                   className="sr-only"
                 />
-                <div className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all ${hackathonExperience === level
-                  ? 'border-blue-500 bg-blue-500/20'
-                  : 'border-white/10 bg-gray-950/50 hover:border-white/20'
+                <div className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${hackathonExperience === level
+                  ? 'border-[#fcd20f] bg-[#fcd20f]/20'
+                  : 'border-[#f6f4ee]/[0.12] bg-[#f6f4ee]/[0.03] hover:border-[#f6f4ee]/25'
                   }`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all ${hackathonExperience === level
-                    ? 'bg-blue-500 text-white scale-110'
-                    : 'bg-gray-800 text-gray-400'
+                    ? 'bg-[#fcd20f] text-[#151a2d] scale-110'
+                    : 'bg-[#273f87] text-[#9aa0b4]'
                     }`}>
                     {level}
                   </div>
@@ -295,13 +296,13 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
                   onChange={(e) => setCodingExperience(Number(e.target.value))}
                   className="sr-only"
                 />
-                <div className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all ${codingExperience === level
-                  ? 'border-blue-500 bg-blue-500/20'
-                  : 'border-white/10 bg-gray-950/50 hover:border-white/20'
+                <div className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${codingExperience === level
+                  ? 'border-[#fcd20f] bg-[#fcd20f]/20'
+                  : 'border-[#f6f4ee]/[0.12] bg-[#f6f4ee]/[0.03] hover:border-[#f6f4ee]/25'
                   }`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all ${codingExperience === level
-                    ? 'bg-blue-500 text-white scale-110'
-                    : 'bg-gray-800 text-gray-400'
+                    ? 'bg-[#fcd20f] text-[#151a2d] scale-110'
+                    : 'bg-[#273f87] text-[#9aa0b4]'
                     }`}>
                     {level}
                   </div>
@@ -320,7 +321,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             value={heardFrom}
             onChange={(e) => setHeardFrom(e.target.value)}
             required
-            className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
           >
             <option value="">Select an option</option>
             <option value="Data Science UCSB Weekly Newsletter">Data Science UCSB Weekly Newsletter</option>
@@ -338,7 +339,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             type="button"
             onClick={handleSaveAndExit}
             disabled={saving}
-            className="flex-1 px-6 py-3 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed rounded-lg font-medium transition flex items-center justify-center gap-2"
+            className="flex-1 h-12 px-6 rounded-full border border-[#f6f4ee]/20 text-[#f6f4ee] hover:border-[#f6f4ee]/45 hover:bg-[#f6f4ee]/[0.06] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
           >
             {saving ? (
               <>
@@ -358,7 +359,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition flex items-center justify-center gap-2"
+            className="flex-1 h-12 px-6 rounded-full bg-[#fcd20f] text-[#151a2d] hover:bg-[#ffdd3d] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

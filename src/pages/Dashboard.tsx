@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { collection, doc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { CURRENT_EVENT_YEAR, registrationsCollection } from '../firebase/eventYear';
 import StudentDashboard from './StudentDashboard';
 import OrganizerDashboard from './OrganizerDashboard';
 import { motion } from 'framer-motion';
@@ -26,6 +27,7 @@ interface Registration {
   emailVerified: boolean;
   applicationCompleted: boolean;
   isCheckedIn?: boolean;
+  eventYear?: number;
 }
 
 const Dashboard: React.FC = () => {
@@ -35,6 +37,7 @@ const Dashboard: React.FC = () => {
   const [userRole, setUserRole] = useState<string>('student');
   const [userRegistration, setUserRegistration] = useState<Registration | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedYear, setSelectedYear] = useState<number>(CURRENT_EVENT_YEAR);
 
   useEffect(() => {
     if (!currentUser) {
@@ -42,29 +45,67 @@ const Dashboard: React.FC = () => {
       return;
     }
 
-    // Real-time listener for current user's registration
-    const unsubscribeUser = onSnapshot(
-      doc(db, 'registrations', currentUser.uid),
-      (userDoc) => {
-        if (!userDoc.exists()) {
-          console.error('No user document found!');
-          setLoading(false);
-          return;
-        }
+    let cancelled = false;
+    let unsubscribeUser: (() => void) | undefined;
 
-        const userData = userDoc.data() as Registration;
-        const role = userData?.role || 'student';
-        setUserRole(role);
-        setUserRegistration(userData);
-        setLoading(false);
-      },
-      (error) => {
-        console.error('Error fetching user registration:', error);
-        setLoading(false);
+    (async () => {
+      // Organizer roles set on a 2026 account still count, and a 2026 account means a returning student.
+      let legacy: Registration | null = null;
+      try {
+        const legacyDoc = await getDoc(doc(db, registrationsCollection(2026), currentUser.uid));
+        legacy = legacyDoc.exists() ? (legacyDoc.data() as Registration) : null;
+      } catch (error) {
+        console.error('Error reading 2026 registration:', error);
       }
-    );
+      if (cancelled) return;
 
-    return () => unsubscribeUser();
+      // Real-time listener for this year's registration
+      unsubscribeUser = onSnapshot(
+        doc(db, registrationsCollection(), currentUser.uid),
+        (userDoc) => {
+          const userData = userDoc.exists() ? (userDoc.data() as Registration) : null;
+          const role =
+            userData?.role === 'organizer' || legacy?.role === 'organizer' ? 'organizer' : userData?.role || 'student';
+
+          if (!userData && role !== 'organizer') {
+            if (!legacy) {
+              console.error('No user document found!');
+              setLoading(false);
+              return;
+            }
+            // A returning student registers again for this year with a fresh doc; their 2026 doc is left as it was.
+            // The listener fires again once the new doc exists.
+            setDoc(doc(db, registrationsCollection(), currentUser.uid), {
+              uid: currentUser.uid,
+              email: currentUser.email ?? legacy.email,
+              status: 'incomplete',
+              role: 'student',
+              eventYear: CURRENT_EVENT_YEAR,
+              createdAt: new Date().toISOString(),
+              applicationCompleted: false,
+              isCheckedIn: false,
+            }).catch((error) => {
+              console.error('Error creating this year\'s registration:', error);
+              setLoading(false);
+            });
+            return;
+          }
+
+          setUserRole(role);
+          setUserRegistration(userData ?? legacy);
+          setLoading(false);
+        },
+        (error) => {
+          console.error('Error fetching user registration:', error);
+          setLoading(false);
+        }
+      );
+    })();
+
+    return () => {
+      cancelled = true;
+      unsubscribeUser?.();
+    };
   }, [currentUser, navigate]);
 
   // Separate effect for organizer registrations list
@@ -74,9 +115,9 @@ const Dashboard: React.FC = () => {
       return;
     }
 
-    // Real-time listener for all registrations (organizer only)
+    // Real-time listener for the selected year's registrations (organizer only)
     const unsubscribeRegistrations = onSnapshot(
-      collection(db, 'registrations'),
+      collection(db, registrationsCollection(selectedYear)),
       (snapshot) => {
         const regs: Registration[] = [];
         snapshot.forEach((doc) => {
@@ -90,7 +131,7 @@ const Dashboard: React.FC = () => {
     );
 
     return () => unsubscribeRegistrations();
-  }, [userRole, userRegistration]);
+  }, [userRole, userRegistration, selectedYear]);
 
   if (loading) {
     return (
@@ -110,7 +151,13 @@ const Dashboard: React.FC = () => {
 
   // Route to appropriate dashboard based on role
   if (userRole === 'organizer') {
-    return <OrganizerDashboard registrations={registrations} />;
+    return (
+      <OrganizerDashboard
+        registrations={registrations}
+        selectedYear={selectedYear}
+        onYearChange={setSelectedYear}
+      />
+    );
   }
 
   return (

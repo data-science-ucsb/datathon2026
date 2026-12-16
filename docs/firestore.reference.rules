@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Reference copy of the Firestore rules (the deployed copy is set in the Firebase console).
+// 2026 data lives in `registrations` and `teams`; 2027 in `registrations_2027` and `teams_2027`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(collectionName, role) {
+      let path = /databases/$(database)/documents/$(collectionName)/$(request.auth.uid);
+      return exists(path) && get(path).data.role == role;
+    }
+
+    // Organizer if the role is set on either the 2026 or the 2027 registration
+    function isOrganizer() {
+      return isSignedIn() &&
+             (hasRole('registrations', 'organizer') || hasRole('registrations_2027', 'organizer'));
+    }
+
+    // Registrations collection (2026)
+    match /registrations/{userId} {
+      // Allow users to read their own registration
+      allow read: if isSignedIn() && request.auth.uid == userId;
+
+      // Allow organizers to read all registrations
+      allow read: if isOrganizer();
+
+      // Allow users to create their own registration (only once, during signup)
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       request.resource.data.role == 'student';
+
+      // Allow users to update their own registration (but not the role field)
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       request.resource.data.role == resource.data.role;
+
+      // Allow organizers to update any registration (including status, role)
+      allow update: if isOrganizer();
+
+      // No one can delete registrations
+      allow delete: if false;
+    }
+
+    // Registrations collection (2027): same rules as 2026
+    match /registrations_2027/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isOrganizer();
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       request.resource.data.role == 'student';
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       request.resource.data.role == resource.data.role;
+      allow update: if isOrganizer();
+      allow delete: if false;
+    }
+
+    // Sponsors collection
+    match /sponsors/{sponsorId} {
+      // Allow anyone to create a sponsor inquiry (public contact form)
+      allow create: if true;
+
+      // Only organizers can read sponsor inquiries
+      allow read: if isOrganizer();
+
+      // No updates or deletes allowed from client
+      allow update, delete: if false;
+    }
+
+    // Teams collection (2026)
+    match /teams/{teamId} {
+      // Allow all authenticated users to read teams (so students can see their team)
+      allow read: if isSignedIn();
+
+      // Only organizers can create, update (add/remove members) and delete teams
+      allow create, update, delete: if isOrganizer();
+    }
+
+    // Teams collection (2027): same rules as 2026
+    match /teams_2027/{teamId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isOrganizer();
+    }
+  }
+}

@@ -1,0 +1,19 @@
+import * as React from 'react';
+import { cn } from '../../lib/utils';
+
+const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, type, ...props }, ref) => (
+    <input
+      type={type}
+      ref={ref}
+      className={cn(
+        'flex h-11 w-full rounded-xl border border-[#f6f4ee]/[0.12] bg-[#f6f4ee]/[0.04] px-4 text-[15px] text-[#f6f4ee] placeholder:text-[#9aa0b4]/70 transition-colors hover:border-[#f6f4ee]/25 focus-visible:border-[#fcd20f]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcd20f]/25 disabled:cursor-not-allowed disabled:opacity-50',
+        className
+      )}
+      {...props}
+    />
+  )
+);
+Input.displayName = 'Input';
+
+export { Input };

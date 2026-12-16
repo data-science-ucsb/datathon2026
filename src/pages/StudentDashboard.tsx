@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { teamsCollection } from '../firebase/eventYear';
 import { useAuth } from '../contexts/AuthContext';
 import ApplicationForm from '../components/ApplicationForm';
 import PendingItems from '../components/dashboard/PendingItems';
@@ -66,10 +67,10 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
       return;
     }
 
-    const unsubscribe = onSnapshot(collection(db, 'teams'), (snapshot) => {
+    const unsubscribe = onSnapshot(collection(db, teamsCollection()), (snapshot) => {
       let foundTeam: Team | null = null;
       snapshot.forEach((teamDoc) => {
-        const teamData = teamDoc.data() as Omit<Team, 'id'>;
+        const teamData = teamDoc.data() as Omit<Team, 'id'> & { eventYear?: number };
         if (teamData.members?.some((member) => member.uid === currentUserId)) {
           foundTeam = {
             id: teamDoc.id,

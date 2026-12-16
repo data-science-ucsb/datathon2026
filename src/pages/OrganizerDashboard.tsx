@@ -5,6 +5,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { ClipLoader } from 'react-spinners';
 import { nanoid } from 'nanoid';
 import { db } from '../firebase/config';
+import { registrationsCollection, teamsCollection } from '../firebase/eventYear';
 import { useAuth } from '../contexts/AuthContext';
 import OrganizerDashboardHeader from '../components/dashboard/OrganizerDashboardHeader';
 import OrganizerStatsOverview from '../components/dashboard/OrganizerStatsOverview';
@@ -15,11 +16,13 @@ import type { Registration, Team, TeamMember } from '../components/dashboard/Org
 
 interface OrganizerDashboardProps {
   registrations: Registration[];
+  selectedYear: number;
+  onYearChange: (year: number) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
 
-const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }) => {
+const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, selectedYear, onYearChange }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
@@ -40,7 +43,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'teams'), (snapshot) => {
+    const unsubscribe = onSnapshot(collection(db, teamsCollection(selectedYear)), (snapshot) => {
       const teamsData: Team[] = [];
       snapshot.forEach((teamDoc) => {
         teamsData.push({
@@ -55,11 +58,11 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [selectedYear]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, filterStatus]);
+  }, [searchTerm, filterStatus, selectedYear]);
 
   const handleLogout = async () => {
     try {
@@ -82,7 +85,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     try {
       setLoadingCheckIn((previous) => ({ ...previous, [uid]: true }));
 
-      await updateDoc(doc(db, 'registrations', uid), {
+      await updateDoc(doc(db, registrationsCollection(selectedYear), uid), {
         isCheckedIn: newStatus
       });
 
@@ -115,10 +118,11 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
       setIsCreatingTeam(true);
       const teamNumber = getNextTeamNumber();
       const teamCode = nanoid(6).toUpperCase();
-      await addDoc(collection(db, 'teams'), {
+      await addDoc(collection(db, teamsCollection(selectedYear)), {
         teamNumber: teamNumber,
         teamCode: teamCode,
         members: [],
+        eventYear: selectedYear,
         createdAt: new Date().toISOString()
       });
       toast.success(`Team created! Code: ${teamCode}`);
@@ -134,7 +138,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     if (!confirm('Are you sure you want to delete this team?')) return;
 
     try {
-      await deleteDoc(doc(db, 'teams', teamId));
+      await deleteDoc(doc(db, teamsCollection(selectedYear), teamId));
       if (selectedTeamId === teamId) setSelectedTeamId(null);
       toast.success('Team deleted!');
     } catch (error) {
@@ -167,7 +171,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
         email: member.email
       };
 
-      await updateDoc(doc(db, 'teams', teamId), {
+      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
         members: [...team.members, newMember]
       });
 
@@ -186,7 +190,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
 
     try {
       const updatedMembers = team.members.filter((member) => member.uid !== memberUid);
-      await updateDoc(doc(db, 'teams', teamId), {
+      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
         members: updatedMembers
       });
       toast.success('Member removed!');
@@ -336,7 +340,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     const url = window.URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `registrations-${new Date().toISOString().split('T')[0]}.csv`;
+    anchor.download = `registrations-${selectedYear}-${new Date().toISOString().split('T')[0]}.csv`;
     anchor.click();
   };
 
@@ -378,7 +382,7 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     const url = window.URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `teams-${new Date().toISOString().split('T')[0]}.csv`;
+    anchor.download = `teams-${selectedYear}-${new Date().toISOString().split('T')[0]}.csv`;
     anchor.click();
   };
 
@@ -416,7 +420,11 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations }
     <div className="min-h-screen pt-24 px-6 pb-12">
       <Toaster position="top-center" />
       <div className="max-w-7xl mx-auto">
-        <OrganizerDashboardHeader onLogout={handleLogout} />
+        <OrganizerDashboardHeader
+          onLogout={handleLogout}
+          selectedYear={selectedYear}
+          onYearChange={onYearChange}
+        />
 
         <OrganizerStatsOverview stats={stats} />
 
