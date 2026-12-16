@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { EVENT_NAME, COMING_SOON } from '../data';
 import { motion } from 'framer-motion';
-import Mark from './Mark';
+import dsLogo from '../assets/ds-logo.png';
 import { Button } from './ui/button';
 
 const Navbar: React.FC = () => {
@@ -16,11 +16,11 @@ const Navbar: React.FC = () => {
   // While the 2027 site is in coming-soon mode, every other page gets the 2027 header.
   if (COMING_SOON) {
     return (
-      <header className="font-text fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e3]/[0.06] bg-[#181715]/85 text-[#e8e8e3] backdrop-blur-md">
+      <header className="font-text fixed inset-x-0 top-0 z-50 border-b border-[#f6f4ee]/[0.06] bg-[#151a2d]/85 text-[#f6f4ee] backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1312px] items-center justify-between px-4 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 py-2" aria-label="UCSB Datathon home">
-            <Mark />
-            <span className="font-display whitespace-nowrap text-lg tracking-tight">UCSB Datathon</span>
+            <img src={dsLogo} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
+          <span className="font-display whitespace-nowrap text-lg tracking-tight">UCSB Datathon</span>
           </Link>
           {currentUser ? (
             location.pathname !== '/dashboard' && (

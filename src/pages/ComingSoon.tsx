@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
+import dsLogo from '../assets/ds-logo.png';
 import { Button } from '../components/ui/button';
-import Mark from '../components/Mark';
 import { EVENT_YEAR } from '../data';
 
 /*
   2027 coming-soon page (taste-skill deal)
   kind: event page, site-kind other: real photographs from past datathons, flat colour, type
-  palette: paper-grey-brass on its inverse ground (warm black #181715, stone #e8e8e3, brass #bfb21a),
-    so it sits with the dark dashboard; the brass answers UCSB's gold.
+  palette: Data Science UCSB club colors (navy #151a2d, blue #273f87, cream #f6f4ee, gold #fcd20f),
+    taken from datascienceucsb.org so the datathon reads as part of the club.
   type: Red Hat Display / Red Hat Text, display weight 400
   hero: film frame (one rounded photo frame filling the first screen, words in a solid stone box at its foot)
   moment: pinned chapters (three steps of the weekend; the photo changes with each step)
-  close: close-photo · footer: footer-columns · buttons: pill · mark: ring
+  close: close-photo · footer: footer-columns · buttons: pill · mark: the DS UCSB logo
   Facts come from the 2026 FAQ (36 hours, free, teams of 2 to 5, workshops, food).
 */
 
@@ -77,21 +77,21 @@ const ComingSoon: React.FC = () => {
         };
 
   const navLink =
-    'rounded-full px-4 py-2.5 text-[15px] text-[#e8e8e3]/75 transition-colors hover:bg-[#e8e8e3]/[0.06] hover:text-[#e8e8e3]';
-  const footLink = 'inline-block py-2 transition-colors hover:text-[#e8e8e3]';
+    'rounded-full px-4 py-2.5 text-[15px] text-[#f6f4ee]/75 transition-colors hover:bg-[#f6f4ee]/[0.06] hover:text-[#f6f4ee]';
+  const footLink = 'inline-block py-2 transition-colors hover:text-[#f6f4ee]';
 
   return (
-    <div className="font-text bg-[#181715] text-[#e8e8e3] antialiased">
+    <div className="font-text bg-[#151a2d] text-[#f6f4ee] antialiased">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#bfb21a] focus:px-4 focus:py-2 focus:text-[#181715]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#fcd20f] focus:px-4 focus:py-2 focus:text-[#151a2d]"
       >
         Skip to content
       </a>
 
       <header className="mx-auto flex h-[72px] max-w-[1312px] items-center justify-between px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link to="/" className="flex items-center gap-2.5 justify-self-start py-2" aria-label="UCSB Datathon home">
-          <Mark />
+          <img src={dsLogo} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
           <span className="font-display whitespace-nowrap text-lg tracking-tight">UCSB Datathon</span>
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -116,7 +116,7 @@ const ComingSoon: React.FC = () => {
                   animate: { opacity: 1, scale: 1 },
                   transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
                 })}
-            className="relative mx-auto h-[calc(100svh-88px)] min-h-[600px] max-w-[1280px] overflow-hidden rounded-[28px] bg-[#242321]"
+            className="relative mx-auto h-[calc(100svh-88px)] min-h-[600px] max-w-[1280px] overflow-hidden rounded-[28px] bg-[#1c2340]"
           >
             <img
               {...photo('hall')}
@@ -126,9 +126,9 @@ const ComingSoon: React.FC = () => {
               className="absolute inset-x-0 top-0 h-[58%] w-full object-cover object-[60%_80%] sm:inset-0 sm:h-full sm:object-center"
             />
             <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-[600px]">
-              <div className="rounded-[20px] bg-[#e8e8e3] p-6 text-[#181715] sm:p-10">
+              <div className="rounded-[20px] bg-[#f6f4ee] p-6 text-[#151a2d] sm:p-10">
                 <motion.p {...enter(0.15)} className="mb-4 flex items-center gap-2 text-sm font-medium">
-                  <span className="h-2 w-2 rounded-full bg-[#bfb21a] ring-4 ring-[#bfb21a]/25" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-[#fcd20f] ring-4 ring-[#fcd20f]/25" aria-hidden="true" />
                   Coming soon · Hosted by Data Science UCSB
                 </motion.p>
                 <motion.h1
@@ -138,7 +138,7 @@ const ComingSoon: React.FC = () => {
                 >
                   UCSB Datathon {EVENT_YEAR}
                 </motion.h1>
-                <motion.p {...enter(0.3)} className="mb-7 max-w-[42ch] text-[17px] leading-relaxed text-[#5c5b56]">
+                <motion.p {...enter(0.3)} className="mb-7 max-w-[42ch] text-[17px] leading-relaxed text-[#5b6070]">
                   A free 36-hour data hackathon at UC Santa Barbara. We're setting the dates and the theme now, and
                   registration opens on this page.
                 </motion.p>
@@ -146,7 +146,7 @@ const ComingSoon: React.FC = () => {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-[#181715] text-[#e8e8e3] shadow-none hover:bg-[#2c2b28] focus-visible:ring-offset-[#e8e8e3]"
+                    className="bg-[#273f87] text-[#f6f4ee] shadow-none hover:bg-[#2f4ea3] focus-visible:ring-offset-[#f6f4ee]"
                   >
                     <Link to="/sponsor">Sponsor the datathon</Link>
                   </Button>
@@ -154,7 +154,7 @@ const ComingSoon: React.FC = () => {
                     asChild
                     size="lg"
                     variant="outline"
-                    className="border-[#181715]/20 text-[#181715] hover:border-[#181715]/45 hover:bg-[#181715]/[0.05] focus-visible:ring-offset-[#e8e8e3]"
+                    className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/45 hover:bg-[#151a2d]/[0.05] focus-visible:ring-offset-[#f6f4ee]"
                   >
                     <a href="#weekend">See the weekend</a>
                   </Button>
@@ -179,14 +179,14 @@ const ComingSoon: React.FC = () => {
                       <li
                         key={chapter.title}
                         className={`rounded-2xl border p-6 transition-[background-color,border-color,opacity] duration-500 ${
-                          isActive ? 'border-[#e8e8e3]/15 bg-[#242321]' : 'border-transparent lg:opacity-55'
+                          isActive ? 'border-[#f6f4ee]/15 bg-[#1c2340]' : 'border-transparent lg:opacity-55'
                         }`}
                       >
                         <h3 className="font-display mb-2 flex items-baseline gap-3 text-2xl tracking-[-0.02em]">
-                          <span className="text-base text-[#bfb21a]">0{i + 1}</span>
+                          <span className="text-base text-[#fcd20f]">0{i + 1}</span>
                           {chapter.title}
                         </h3>
-                        <p className="text-[16px] leading-relaxed text-[#91908d]">{chapter.body}</p>
+                        <p className="text-[16px] leading-relaxed text-[#9aa0b4]">{chapter.body}</p>
                         {/* On narrow screens each step carries its own photo */}
                         <div className="mt-5 overflow-hidden rounded-2xl lg:hidden">
                           <img {...photo(chapter.image)} sizes="100vw" alt={chapter.alt} loading="lazy" className="aspect-[3/2] w-full object-cover" />
@@ -226,12 +226,12 @@ const ComingSoon: React.FC = () => {
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#181715] via-[#181715]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#151a2d] via-[#151a2d]/40 to-transparent" />
             <div className="relative w-full p-6 sm:p-12">
               <h2 id="close-title" className="font-display mb-6 max-w-[16ch] text-[40px] leading-[1.02] tracking-[-0.035em] sm:text-[72px]">
                 Meet the students who build with your data
               </h2>
-              <p className="mb-8 max-w-[46ch] text-[17px] leading-relaxed text-[#e8e8e3]/85">
+              <p className="mb-8 max-w-[46ch] text-[17px] leading-relaxed text-[#f6f4ee]/85">
                 Sponsors fund the prizes and the food, bring mentors and datasets, and see every project at the demos.
               </p>
               <Button asChild size="lg">
@@ -243,25 +243,24 @@ const ComingSoon: React.FC = () => {
       </main>
 
       <footer className="mx-auto max-w-[1312px] px-4 pb-10 pt-16 sm:px-8">
-        <div className="grid grid-cols-1 gap-10 border-t border-[#e8e8e3]/10 pt-10 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-10 border-t border-[#f6f4ee]/10 pt-10 sm:grid-cols-3">
           <div>
-            <div className="mb-3 flex items-center gap-2.5">
-              <Mark />
+            <div className="mb-3">
               <span className="font-display text-lg">UCSB Datathon {EVENT_YEAR}</span>
             </div>
-            <p className="max-w-[32ch] text-sm leading-relaxed text-[#91908d]">A free 36-hour data hackathon at UC Santa Barbara.</p>
+            <p className="max-w-[32ch] text-sm leading-relaxed text-[#9aa0b4]">A free 36-hour data hackathon at UC Santa Barbara.</p>
           </div>
           <nav aria-label="Datathon">
-            <h2 className="mb-2 text-sm font-medium text-[#e8e8e3]">Datathon</h2>
-            <ul className="text-sm text-[#91908d]">
+            <h2 className="mb-2 text-sm font-medium text-[#f6f4ee]">Datathon</h2>
+            <ul className="text-sm text-[#9aa0b4]">
               <li><a href="#weekend" className={footLink}>The weekend</a></li>
               <li><Link to="/sponsor" className={footLink}>Sponsor us</Link></li>
               <li><Link to="/login" className={footLink}>Log in</Link></li>
             </ul>
           </nav>
           <nav aria-label="Data Science UCSB">
-            <h2 className="mb-2 text-sm font-medium text-[#e8e8e3]">Data Science UCSB</h2>
-            <ul className="text-sm text-[#91908d]">
+            <h2 className="mb-2 text-sm font-medium text-[#f6f4ee]">Data Science UCSB</h2>
+            <ul className="text-sm text-[#9aa0b4]">
               <li>
                 <a href="https://datascienceucsb.org" target="_blank" rel="noopener noreferrer" className={footLink}>
                   datascienceucsb.org

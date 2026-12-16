@@ -127,9 +127,9 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
 
   if (initialLoad) {
     return (
-      <div className="font-text bg-[#201f1d] border border-[#e8e8e3]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#e8e8e3] flex items-center justify-center min-h-[400px]">
+      <div className="font-text bg-[#1a2038] border border-[#f6f4ee]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#f6f4ee] flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#bfb21a] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-12 h-12 border-4 border-[#fcd20f] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-400">Loading application...</p>
         </div>
       </div>
@@ -137,13 +137,13 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
   }
 
   return (
-    <div className="font-text bg-[#201f1d] border border-[#e8e8e3]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#e8e8e3]">
+    <div className="font-text bg-[#1a2038] border border-[#f6f4ee]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#f6f4ee]">
       <Toaster position="top-center" />
 
       <div className="mb-6">
         <h2 className="font-display text-[34px] leading-tight tracking-[-0.03em] mb-2">Complete your application</h2>
-        <p className="text-[#91908d]">Tell us about yourself to finish registering for UCSB Datathon {CURRENT_EVENT_YEAR}.</p>
-        <p className="text-sm text-[#bfb21a] mt-2">Use “Save and exit” to keep a draft and finish later.</p>
+        <p className="text-[#9aa0b4]">Tell us about yourself to finish registering for UCSB Datathon {CURRENT_EVENT_YEAR}.</p>
+        <p className="text-sm text-[#fcd20f] mt-2">Use “Save and exit” to keep a draft and finish later.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -155,7 +155,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="John Doe"
             />
           </div>
@@ -167,7 +167,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={school}
               onChange={(e) => setSchool(e.target.value)}
               required
-              className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="UC Santa Barbara"
             />
           </div>
@@ -180,7 +180,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={year}
               onChange={(e) => setYear(e.target.value)}
               required
-              className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             >
               <option value="">Select Year</option>
               <option value="Freshman">Freshman</option>
@@ -199,7 +199,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
               value={major}
               onChange={(e) => setMajor(e.target.value)}
               required
-              className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+              className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
               placeholder="Computer Science"
             />
           </div>
@@ -211,7 +211,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-            className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             placeholder="1234567890"
           />
         </div>
@@ -221,7 +221,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
           <textarea
             value={dietaryRestrictions}
             onChange={(e) => setDietaryRestrictions(e.target.value)}
-            className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             placeholder="e.g., Vegetarian, Vegan, Gluten-Free, Nut Allergy, etc."
             rows={2}
           />
@@ -233,7 +233,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             value={hasTeam}
             onChange={(e) => setHasTeam(e.target.value)}
             required
-            className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
           >
             <option value="">Select an option</option>
             <option value="yes">Yes, I have a team</option>
@@ -260,12 +260,12 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
                   className="sr-only"
                 />
                 <div className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${hackathonExperience === level
-                  ? 'border-[#bfb21a] bg-[#bfb21a]/20'
-                  : 'border-[#e8e8e3]/[0.12] bg-[#e8e8e3]/[0.03] hover:border-[#e8e8e3]/25'
+                  ? 'border-[#fcd20f] bg-[#fcd20f]/20'
+                  : 'border-[#f6f4ee]/[0.12] bg-[#f6f4ee]/[0.03] hover:border-[#f6f4ee]/25'
                   }`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all ${hackathonExperience === level
-                    ? 'bg-[#bfb21a] text-[#181715] scale-110'
-                    : 'bg-[#2c2b28] text-[#91908d]'
+                    ? 'bg-[#fcd20f] text-[#151a2d] scale-110'
+                    : 'bg-[#273f87] text-[#9aa0b4]'
                     }`}>
                     {level}
                   </div>
@@ -297,12 +297,12 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
                   className="sr-only"
                 />
                 <div className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all ${codingExperience === level
-                  ? 'border-[#bfb21a] bg-[#bfb21a]/20'
-                  : 'border-[#e8e8e3]/[0.12] bg-[#e8e8e3]/[0.03] hover:border-[#e8e8e3]/25'
+                  ? 'border-[#fcd20f] bg-[#fcd20f]/20'
+                  : 'border-[#f6f4ee]/[0.12] bg-[#f6f4ee]/[0.03] hover:border-[#f6f4ee]/25'
                   }`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all ${codingExperience === level
-                    ? 'bg-[#bfb21a] text-[#181715] scale-110'
-                    : 'bg-[#2c2b28] text-[#91908d]'
+                    ? 'bg-[#fcd20f] text-[#151a2d] scale-110'
+                    : 'bg-[#273f87] text-[#9aa0b4]'
                     }`}>
                     {level}
                   </div>
@@ -321,7 +321,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             value={heardFrom}
             onChange={(e) => setHeardFrom(e.target.value)}
             required
-            className="w-full h-11 px-4 rounded-xl bg-[#e8e8e3]/[0.04] border border-[#e8e8e3]/[0.12] text-[#e8e8e3] hover:border-[#e8e8e3]/25 focus:outline-none focus:border-[#bfb21a]/70 focus:ring-2 focus:ring-[#bfb21a]/25 transition-colors"
+            className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
           >
             <option value="">Select an option</option>
             <option value="Data Science UCSB Weekly Newsletter">Data Science UCSB Weekly Newsletter</option>
@@ -339,7 +339,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
             type="button"
             onClick={handleSaveAndExit}
             disabled={saving}
-            className="flex-1 h-12 px-6 rounded-full border border-[#e8e8e3]/20 text-[#e8e8e3] hover:border-[#e8e8e3]/45 hover:bg-[#e8e8e3]/[0.06] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
+            className="flex-1 h-12 px-6 rounded-full border border-[#f6f4ee]/20 text-[#f6f4ee] hover:border-[#f6f4ee]/45 hover:bg-[#f6f4ee]/[0.06] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
           >
             {saving ? (
               <>
@@ -359,7 +359,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 h-12 px-6 rounded-full bg-[#bfb21a] text-[#181715] hover:bg-[#d1c32a] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
+            className="flex-1 h-12 px-6 rounded-full bg-[#fcd20f] text-[#151a2d] hover:bg-[#ffdd3d] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

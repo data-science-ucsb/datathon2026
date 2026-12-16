@@ -23,7 +23,7 @@ const OrganizerDashboardHeader: React.FC<OrganizerDashboardHeaderProps> = ({ onL
               onClick={() => onYearChange(year)}
               aria-pressed={selectedYear === year}
               className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                selectedYear === year ? 'bg-[#bfb21a] text-[#181715]' : 'text-gray-400 hover:text-white'
+                selectedYear === year ? 'bg-[#fcd20f] text-[#151a2d]' : 'text-gray-400 hover:text-white'
               }`}
             >
               {year}

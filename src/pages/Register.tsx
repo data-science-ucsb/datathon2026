@@ -106,7 +106,7 @@ const Register: React.FC = () => {
         photo="team"
         photoAlt="Students sharing snacks around a table at the datathon"
       >
-        <p className="mb-6 text-[15px] leading-relaxed text-[#e8e8e3]/80">
+        <p className="mb-6 text-[15px] leading-relaxed text-[#f6f4ee]/80">
           Log in with the same email and password to fill out your application for UCSB Datathon {CURRENT_EVENT_YEAR}.
         </p>
         <Button asChild size="lg" className="w-full">

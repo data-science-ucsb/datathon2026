@@ -133,7 +133,7 @@ const Login: React.FC = () => {
                   setResetEmail(email);
                   setError('');
                 }}
-                className="rounded-full px-2 py-1 text-sm text-[#bfb21a] transition-colors hover:text-[#d9cb3a]"
+                className="rounded-full px-2 py-1 text-sm text-[#fcd20f] transition-colors hover:text-[#ffdd3d]"
               >
                 Forgot password?
               </button>
@@ -174,12 +174,12 @@ const Login: React.FC = () => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[24px] border border-[#e8e8e3]/10 bg-[#201f1d] p-8 text-[#e8e8e3] shadow-2xl"
+            className="w-full max-w-md rounded-[24px] border border-[#f6f4ee]/10 bg-[#1a2038] p-8 text-[#f6f4ee] shadow-2xl"
           >
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <h2 id="reset-title" className="font-display mb-1 text-2xl tracking-[-0.02em]">Reset your password</h2>
-                <p className="text-sm text-[#91908d]">We'll email you a link to set a new one.</p>
+                <p className="text-sm text-[#9aa0b4]">We'll email you a link to set a new one.</p>
               </div>
               <Button
                 variant="ghost"
