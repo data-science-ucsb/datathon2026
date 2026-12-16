@@ -233,7 +233,7 @@ const ComingSoon: React.FC = () => {
         <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-[1312px] px-4 py-24 sm:px-8 lg:py-32">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
             <h2 id="faq-title" className="font-display text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[56px] lg:col-span-4">
-              Questions, answered
+              FAQ
             </h2>
             <div className="divide-y divide-[#f6f4ee]/10 border-y border-[#f6f4ee]/10 lg:col-span-8">
               {FAQS.map((item) => (
