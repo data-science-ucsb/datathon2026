@@ -78,7 +78,7 @@ const TRACKS = [
     description: ' This track addresses inequities in education and technology access. Teams will explore data-driven solutions to improve learning outcomes, reduce achievement gaps, and expand access to digital tools and educational resources.',
     icon: '',
     color: 'from-blue-500/20 to-cyan-500/20',
-    borderColor: 'border-blue-500/30',
+    borderColor: 'border-[#273f87]/70',
     examples: [
       'Models predicting student performance or dropout risk using school district data.',
       'Analysis of broadband access and its relationship to academic outcomes.',
@@ -113,7 +113,7 @@ const TRACKS = [
     description: 'This track explores how data can inform public policy, improve government transparency, and increase civic participation. Teams will analyze public datasets to identify policy gaps, evaluate program effectiveness, or design tools that empower citizens and policymakers.',
     icon: '',
     color: 'from-purple-500/20 to-violet-500/20',
-    borderColor: 'border-purple-500/30',
+    borderColor: 'border-[#fcd20f]/30',
     examples: [
       'Public service access dashboards (e.g., housing, transportation, social services).',
       'Voter turnout and civic participation analysis by demographic and geographic factors.',
@@ -148,21 +148,21 @@ const TracksSection: React.FC = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
-            className={`p-5 rounded-xl bg-gradient-to-br ${track.color} border ${track.borderColor} hover:scale-[1.02] transition-transform duration-200`}
+            className={`p-5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fcd20f]/40 hover:-translate-y-0.5 transition duration-200`}
           >
             <div className="flex items-start gap-3">
               <span className="text-3xl">{track.icon}</span>
               <div className="flex-1">
                 <h4 className="font-bold text-lg mb-1">{track.name}</h4>
-                <p className="text-sm text-gray-300 mb-3">{track.description}</p>
+                <p className="text-sm text-[#c9cde0] mb-3">{track.description}</p>
                 
                 {/* Example Project Ideas */}
                 <div className="mt-3 pt-3 border-t border-white/10">
-                  <p className="text-xs font-semibold text-gray-400 mb-2"> Example Project Ideas:</p>
+                  <p className="text-xs font-semibold text-[#9aa0b4] mb-2"> Example Project Ideas:</p>
                   <ul className="space-y-1">
                     {track.examples.map((example, i) => (
-                      <li key={i} className="text-xs text-gray-400 flex items-start gap-2">
-                        <span className="text-gray-500 mt-0.5">•</span>
+                      <li key={i} className="text-xs text-[#9aa0b4] flex items-start gap-2">
+                        <span className="text-[#7d849b] mt-0.5">•</span>
                         <span>{example}</span>
                       </li>
                     ))}
@@ -171,7 +171,7 @@ const TracksSection: React.FC = () => {
 
                 {/* Optional Datasets & APIs */}
                 <div className="mt-3 pt-3 border-t border-white/10">
-                  <p className="text-xs font-semibold text-gray-400 mb-2"> Optional Datasets & APIs:</p>
+                  <p className="text-xs font-semibold text-[#9aa0b4] mb-2"> Optional Datasets & APIs:</p>
                   <ul className="space-y-2">
                     {track.datasets.map((dataset, i) => (
                       <li key={i} className="text-xs">
@@ -179,12 +179,12 @@ const TracksSection: React.FC = () => {
                           href={dataset.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors group"
+                          className="flex items-center gap-2 text-[#8fa8f0] hover:text-[#b5c6f7] transition-colors group"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span className="text-gray-500">•</span>
+                          <span className="text-[#7d849b]">•</span>
                           <span className="group-hover:underline">{dataset.name}</span>
-                          <span className="text-gray-500 text-[10px] px-1.5 py-0.5 bg-gray-800/50 rounded">
+                          <span className="text-[#7d849b] text-[10px] px-1.5 py-0.5 bg-white/[0.04] rounded">
                             {dataset.source}
                           </span>
                           <svg className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">

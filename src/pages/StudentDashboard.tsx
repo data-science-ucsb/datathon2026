@@ -5,7 +5,8 @@ import { db } from '../firebase/config';
 import { teamsCollection } from '../firebase/eventYear';
 import { useAuth } from '../contexts/AuthContext';
 import ApplicationForm from '../components/ApplicationForm';
-import PendingItems from '../components/dashboard/PendingItems';
+import { Button } from '../components/ui/button';
+import { CURRENT_EVENT_YEAR } from '../firebase/eventYear';
 import RegistrationCard from '../components/dashboard/RegistrationCard';
 import RegistrationModal from '../components/dashboard/RegistrationModal';
 import StudentResources from '../components/dashboard/StudentResources';
@@ -93,12 +94,23 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
     }
   };
 
+  const applicationDone = userRegistration?.applicationCompleted ?? false;
+  const firstName = userRegistration?.name?.trim().split(/\s+/)[0];
+
+  const steps = [
+    { label: 'Create your account', done: true },
+    { label: 'Submit your application', done: applicationDone },
+    { label: 'Check in at the event', done: applicationDone && isCheckedIn },
+    { label: 'Join a team', done: applicationDone && isCheckedIn && !!userTeam },
+  ];
+  const currentStep = steps.findIndex((step) => !step.done);
+
   if (showApplicationForm) {
     return (
-      <div className="min-h-screen pt-24 px-6 pb-12">
+      <div className="min-h-screen bg-[#151a2d] font-text text-[#f6f4ee] pt-28 px-5 sm:px-8 pb-16">
         <div className="max-w-4xl mx-auto">
-          <ApplicationForm 
-            uid={currentUserId} 
+          <ApplicationForm
+            uid={currentUserId}
             onComplete={() => {
               setShowApplicationForm(false);
               onRefresh();
@@ -114,119 +126,149 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   }
 
   return (
-    <div className="min-h-screen pt-24 px-6 pb-12">
-      <div className="max-w-7xl mx-auto">
-        {/* Header with Logout */}
-        <div className="flex justify-between items-start mb-6">
+    <div className="min-h-screen bg-[#151a2d] font-text text-[#f6f4ee] pt-28 px-5 sm:px-8 pb-16">
+      <div className="max-w-[1248px] mx-auto">
+        {/* Header */}
+        <div className="flex flex-wrap justify-between items-end gap-6 mb-10">
           <div>
-            <h1 className="text-3xl font-bold mb-2">My Dashboard</h1>
-            <p className="text-gray-400">Welcome back{userRegistration?.name ? `, ${userRegistration.name}` : ''}!</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#fcd20f] mb-3">UCSB Datathon {CURRENT_EVENT_YEAR}</p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">
+              {firstName ? `Hi, ${firstName}` : 'Your dashboard'}
+            </h1>
+            <p className="mt-3 text-[#9aa0b4]">Your registration, check-in and team, all in one place.</p>
           </div>
-          
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 rounded-lg bg-red-600/10 hover:bg-red-600/20 backdrop-blur-xl border border-red-500/20 hover:border-red-400/40 text-red-300/80 hover:text-red-200 text-sm font-medium transition-all duration-300"
-          >
-            Logout
-          </button>
+          <Button variant="outline" onClick={handleLogout}>Log out</Button>
         </div>
 
-        {/* Pending Items */}
-        <PendingItems 
-          applicationCompleted={userRegistration?.applicationCompleted ?? false}
-          onCompleteApplication={() => setShowApplicationForm(true)}
-        />
+        {/* Progress */}
+        <section aria-label="Your progress" className="rounded-3xl bg-[#f6f4ee] text-[#151a2d] p-6 sm:p-8 mb-6">
+          <ol className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5">
+            {steps.map((step, index) => {
+              const isCurrent = index === currentStep;
+              return (
+                <li key={step.label} className="flex items-center gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                      step.done
+                        ? 'bg-[#273f87] text-white'
+                        : isCurrent
+                          ? 'bg-[#fcd20f] text-[#151a2d] ring-4 ring-[#fcd20f]/30'
+                          : 'border border-[#151a2d]/20 text-[#5b6070]'
+                    }`}
+                  >
+                    {step.done ? (
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  <span className={`text-sm font-medium ${step.done || isCurrent ? 'text-[#151a2d]' : 'text-[#5b6070]'}`}>
+                    {step.label}
+                    <span className="sr-only">{step.done ? ' (done)' : isCurrent ? ' (next)' : ''}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
 
-        {/* Show content based on check-in status */}
-        {userRegistration?.applicationCompleted && (
-          <>
-            {isCheckedIn ? (
-              /* Checked In: Show team info and full resources */
+          <div className="mt-8 pt-6 border-t border-[#151a2d]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            {!applicationDone ? (
               <>
-                {/* Team Assignment Card */}
-                <div className="mb-6">
-                  {userTeam ? (
-                    <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-2xl p-6">
-                      <div className="flex items-center gap-4">
-                        <div>
-                          <h2 className="text-xl font-bold text-white">Team Code: {userTeam.teamCode}</h2>
-                          <p className="text-sm text-gray-400">
-                            {userTeam.members.length} team member{userTeam.members.length !== 1 ? 's' : ''}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      {/* Team Members */}
-                      <div className="mt-4 pt-4 border-t border-white/10">
-                        <h3 className="text-sm font-semibold text-gray-400 mb-3">Team Members</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {userTeam.members.map((member) => (
-                            <div 
-                              key={member.uid}
-                              className={`flex items-center gap-3 p-3 rounded-lg ${
-                                member.uid === currentUserId 
-                                  ? 'bg-purple-500/10 border border-purple-500/20' 
-                                  : 'bg-gray-800/50'
-                              }`}
-                            >
-                              <div className="w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-sm font-medium">
-                                {member.name.charAt(0).toUpperCase()}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium truncate">
-                                  {member.name}
-                                  {member.uid === currentUserId && (
-                                    <span className="ml-2 text-xs text-purple-400">(You)</span>
-                                  )}
-                                </p>
-                                <p className="text-xs text-gray-500 truncate">{member.email}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-gray-700/50 rounded-full flex items-center justify-center">
-                          <svg className="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <h2 className="text-lg font-semibold text-gray-300">No Team Assigned Yet</h2>
-                          <p className="text-sm text-gray-500">An organizer will assign you to a team soon!</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                <div>
+                  <h2 className="font-display text-2xl font-semibold tracking-tight">Finish your application</h2>
+                  <p className="mt-1 text-[#5b6070]">It takes about five minutes, and you can save and come back.</p>
                 </div>
-
-                {/* Full Resources */}
-                <StudentResources />
+                <Button
+                  onClick={() => setShowApplicationForm(true)}
+                  className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
+                >
+                  Complete your application
+                </Button>
               </>
+            ) : !isCheckedIn ? (
+              <>
+                <div>
+                  <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
+                  <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
+                </div>
+                <Button
+                  onClick={() => setSelectedRegistration(userRegistration)}
+                  className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
+                >
+                  View my application
+                </Button>
+              </>
+            ) : !userTeam ? (
+              <div>
+                <h2 className="font-display text-2xl font-semibold tracking-tight">You're checked in</h2>
+                <p className="mt-1 text-[#5b6070]">An organizer will put you on a team soon. It will show up here.</p>
+              </div>
             ) : (
-              /* Not Checked In: Show registration info only */
-              <>
-
-                {/* My Registration Info */}
-                <div className="mb-6">
-                  <h2 className="text-xl font-bold mb-4">My Registration</h2>
-                  <RegistrationCard 
-                    registration={userRegistration}
-                    onViewDetails={() => setSelectedRegistration(userRegistration)}
-                  />
-                </div>
-              </>
+              <div>
+                <h2 className="font-display text-2xl font-semibold tracking-tight">You're on team {userTeam.teamCode}</h2>
+                <p className="mt-1 text-[#5b6070]">Pick a track below and start building. Good luck!</p>
+              </div>
             )}
-          </>
+          </div>
+        </section>
+
+        {applicationDone && (
+          isCheckedIn ? (
+            <div className="space-y-6">
+              {userTeam && (
+                <section className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3 mb-6">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Team {userTeam.teamNumber}</p>
+                      <h2 className="font-display text-3xl font-semibold tracking-tight">
+                        Team code <span className="text-[#fcd20f]">{userTeam.teamCode}</span>
+                      </h2>
+                    </div>
+                    <p className="text-sm text-[#9aa0b4]">
+                      {userTeam.members.length} member{userTeam.members.length !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {userTeam.members.map((member) => {
+                      const isYou = member.uid === currentUserId;
+                      return (
+                        <li
+                          key={member.uid}
+                          className={`flex items-center gap-3 rounded-2xl p-3 ${
+                            isYou ? 'bg-[#273f87]/50 border border-[#3a56a8]' : 'bg-white/[0.04] border border-white/5'
+                          }`}
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f6f4ee] text-[#151a2d] font-display font-semibold">
+                            {member.name.charAt(0).toUpperCase()}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">
+                              {member.name}
+                              {isYou && <span className="ml-2 text-xs font-semibold text-[#fcd20f]">You</span>}
+                            </span>
+                            <span className="block truncate text-sm text-[#9aa0b4]">{member.email}</span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+              <StudentResources />
+            </div>
+          ) : (
+            <RegistrationCard
+              registration={userRegistration}
+              onViewDetails={() => setSelectedRegistration(userRegistration)}
+            />
+          )
         )}
       </div>
 
-      {/* Detail Modal */}
       {selectedRegistration && (
-        <RegistrationModal 
+        <RegistrationModal
           registration={selectedRegistration}
           onClose={() => setSelectedRegistration(null)}
         />

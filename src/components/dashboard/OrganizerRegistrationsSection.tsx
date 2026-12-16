@@ -21,14 +21,14 @@ interface OrganizerRegistrationsSectionProps {
 
 const getStatusBadgeClass = (status: string) => {
   if (status === 'accepted') return 'bg-green-500/20 text-green-400';
-  if (status === 'waitlisted') return 'bg-yellow-500/20 text-yellow-400';
+  if (status === 'waitlisted') return 'bg-[#fcd20f]/15 text-[#fcd20f]';
   if (status === 'rejected') return 'bg-red-500/20 text-red-400';
-  if (status === 'incomplete') return 'bg-gray-500/20 text-gray-400';
-  return 'bg-blue-500/20 text-blue-400';
+  if (status === 'incomplete') return 'bg-white/10 text-[#9aa0b4]';
+  return 'bg-[#273f87]/40 text-[#8fa8f0]';
 };
 
 const getRoleBadgeClass = (role: string) => {
-  return role === 'organizer' ? 'bg-purple-500/20 text-purple-400' : 'bg-gray-500/20 text-gray-400';
+  return role === 'organizer' ? 'bg-[#fcd20f]/15 text-[#fcd20f]' : 'bg-white/10 text-[#9aa0b4]';
 };
 
 const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps> = ({
@@ -69,21 +69,21 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6"
+      className="bg-[#1c2340] border border-white/10 rounded-3xl overflow-hidden mb-6"
     >
       <button
         onClick={onToggle}
         className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-10 h-10 bg-[#273f87]/40 rounded-full flex items-center justify-center">
+            <svg className="w-5 h-5 text-[#8fa8f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
           </div>
           <div className="text-left">
-            <h3 className="text-xl font-bold">All Registrations</h3>
-            <p className="text-sm text-gray-400">{filteredRegistrations.length} registrations found</p>
+            <h3 className="font-display text-xl font-semibold tracking-tight">All Registrations</h3>
+            <p className="text-sm text-[#9aa0b4]">{filteredRegistrations.length} registrations found</p>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
           animate={{ rotate: isExpanded ? 180 : 0 }}
           transition={{ duration: 0.2 }}
         >
-          <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-6 h-6 text-[#9aa0b4]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         </motion.div>
@@ -115,13 +115,13 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                       placeholder="Search by name, email, or school..."
                       value={searchTerm}
                       onChange={(e) => onSearchTermChange(e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+                      className="w-full px-4 py-3 bg-[#151a2d]/60 border border-white/10 rounded-xl focus:outline-none focus:border-[#fcd20f]/60 transition"
                     />
                   </div>
                   <select
                     value={filterStatus}
                     onChange={(e) => onFilterStatusChange(e.target.value)}
-                    className="px-4 py-3 bg-gray-950/50 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition"
+                    className="px-4 py-3 bg-[#151a2d]/60 border border-white/10 rounded-xl focus:outline-none focus:border-[#fcd20f]/60 transition"
                   >
                     <option value="all">All Status</option>
                     <option value="incomplete">Incomplete</option>
@@ -134,7 +134,7 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                 <div className="mt-4">
                   <button
                     onClick={onExportCSV}
-                    className="px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg font-medium transition"
+                    className="h-11 px-5 inline-flex items-center rounded-full border border-white/20 text-white hover:bg-white/10 text-sm font-semibold transition-colors"
                   >
                     Export to CSV ({filteredRegistrations.length})
                   </button>
@@ -143,7 +143,7 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
 
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-gray-950/50 border-b border-white/10">
+                  <thead className="bg-[#151a2d]/60 border-b border-white/10">
                     <tr>
                       <th className="px-6 py-4 text-left text-sm font-semibold">Name</th>
                       <th className="px-6 py-4 text-left text-sm font-semibold">Email</th>
@@ -162,7 +162,7 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                         className="hover:bg-white/5 transition"
                       >
                         <td className="px-6 py-4 text-sm">{registration.name || '—'}</td>
-                        <td className="px-6 py-4 text-sm text-gray-400">{registration.email}</td>
+                        <td className="px-6 py-4 text-sm text-[#9aa0b4]">{registration.email}</td>
                         <td className="px-6 py-4 text-sm">{renderCheckInBox(registration)}</td>
                         <td className="px-6 py-4 text-sm">{registration.school || '—'}</td>
                         <td className="px-6 py-4 text-sm">{registration.year || '—'}</td>
@@ -179,7 +179,7 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                         <td className="px-6 py-4 text-sm">
                           <button
                             onClick={() => onViewDetails(registration)}
-                            className="text-blue-400 hover:text-blue-300 transition"
+                            className="text-[#8fa8f0] hover:text-[#b5c6f7] transition"
                           >
                             View Details →
                           </button>
@@ -191,12 +191,12 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
               </div>
 
               {filteredRegistrations.length === 0 && (
-                <div className="text-center py-12 text-gray-500">No registrations found</div>
+                <div className="text-center py-12 text-[#7d849b]">No registrations found</div>
               )}
 
               {filteredRegistrations.length > 0 && (
                 <div className="flex items-center justify-between px-6 py-4 border-t border-white/10">
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm text-[#9aa0b4]">
                     Showing {startItem} to {endItem} of {filteredRegistrations.length} entries
                   </div>
 
@@ -204,10 +204,10 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                     <button
                       onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                       disabled={currentPage === 1}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
                         currentPage === 1
-                          ? 'bg-gray-800/50 text-gray-600 cursor-not-allowed'
-                          : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                          ? 'bg-white/[0.04] text-[#5b6070] cursor-not-allowed'
+                          : 'bg-[#232b4d] text-[#c9cde0] hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -219,11 +219,11 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                       <>
                         <button
                           onClick={() => onPageChange(1)}
-                          className="px-3 py-2 rounded-lg text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white transition-all"
+                          className="px-3 py-2 rounded-full text-sm font-medium bg-[#232b4d] text-[#c9cde0] hover:bg-white/10 hover:text-white transition-all"
                         >
                           1
                         </button>
-                        {startPage > 2 && <span className="text-gray-500">...</span>}
+                        {startPage > 2 && <span className="text-[#7d849b]">...</span>}
                       </>
                     )}
 
@@ -231,10 +231,10 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                       <button
                         key={page}
                         onClick={() => onPageChange(page)}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
                           currentPage === page
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                            ? 'bg-[#273f87] text-white'
+                            : 'bg-[#232b4d] text-[#c9cde0] hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         {page}
@@ -243,10 +243,10 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
 
                     {endPage < totalPages && (
                       <>
-                        {endPage < totalPages - 1 && <span className="text-gray-500">...</span>}
+                        {endPage < totalPages - 1 && <span className="text-[#7d849b]">...</span>}
                         <button
                           onClick={() => onPageChange(totalPages)}
-                          className="px-3 py-2 rounded-lg text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white transition-all"
+                          className="px-3 py-2 rounded-full text-sm font-medium bg-[#232b4d] text-[#c9cde0] hover:bg-white/10 hover:text-white transition-all"
                         >
                           {totalPages}
                         </button>
@@ -256,10 +256,10 @@ const OrganizerRegistrationsSection: React.FC<OrganizerRegistrationsSectionProps
                     <button
                       onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                       disabled={currentPage === totalPages}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
                         currentPage === totalPages
-                          ? 'bg-gray-800/50 text-gray-600 cursor-not-allowed'
-                          : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                          ? 'bg-white/[0.04] text-[#5b6070] cursor-not-allowed'
+                          : 'bg-[#232b4d] text-[#c9cde0] hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

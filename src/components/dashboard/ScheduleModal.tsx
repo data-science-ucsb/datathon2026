@@ -42,21 +42,21 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ onClose }) => {
 
   const getEventColor = (event: string) => {
     if (event.includes('Lunch') || event.includes('Dinner') || event.includes('Breakfast')) {
-      return 'text-yellow-400';
+      return 'text-[#fcd20f]';
     }
     if (event.includes('Workshop')) {
-      return 'text-purple-400';
+      return 'text-[#fcd20f]';
     }
     if (event.includes('Silent Disco')) {
-      return 'text-pink-400';
+      return 'text-[#8fa8f0]';
     }
     if (event.includes('Presentation') || event.includes('Results') || event.includes('Closing')) {
-      return 'text-blue-400';
+      return 'text-[#8fa8f0]';
     }
     if (event.includes('Submission')) {
       return 'text-red-400';
     }
-    return 'text-gray-200';
+    return 'text-[#e4e6ef]';
   };
 
   const currentSchedule = activeDay === 1 ? SCHEDULE_DAY1 : SCHEDULE_DAY2;
@@ -71,18 +71,18 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ onClose }) => {
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="bg-gray-900 border border-white/10 rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-[#1c2340] border border-white/10 rounded-3xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex justify-between items-start mb-6">
           <div>
             <h2 className="text-2xl font-bold mb-1">Datathon Agenda</h2>
-            <p className="text-sm text-gray-400">Full event schedule for both days</p>
+            <p className="text-sm text-[#9aa0b4]">Full event schedule for both days</p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition p-1"
+            className="text-[#9aa0b4] hover:text-white transition p-1"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -94,20 +94,20 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ onClose }) => {
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveDay(1)}
-            className={`px-6 py-3 rounded-xl font-medium transition-all ${
+            className={`px-5 py-2.5 rounded-full font-medium transition-all ${
               activeDay === 1 
-                ? 'bg-blue-600 text-white' 
-                : 'bg-gray-800/50 text-gray-400 hover:bg-gray-800 hover:text-white'
+                ? 'bg-[#273f87] text-white' 
+                : 'bg-white/[0.04] text-[#9aa0b4] hover:bg-white/[0.07] hover:text-white'
             }`}
           >
             Day 1
           </button>
           <button
             onClick={() => setActiveDay(2)}
-            className={`px-6 py-3 rounded-xl font-medium transition-all ${
+            className={`px-5 py-2.5 rounded-full font-medium transition-all ${
               activeDay === 2 
-                ? 'bg-blue-600 text-white' 
-                : 'bg-gray-800/50 text-gray-400 hover:bg-gray-800 hover:text-white'
+                ? 'bg-[#273f87] text-white' 
+                : 'bg-white/[0.04] text-[#9aa0b4] hover:bg-white/[0.07] hover:text-white'
             }`}
           >
             Day 2
@@ -115,26 +115,26 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ onClose }) => {
         </div>
 
         {/* Schedule Table */}
-        <div className="bg-gray-800/30 rounded-xl border border-white/10 overflow-hidden">
+        <div className="bg-white/[0.04] rounded-xl border border-white/10 overflow-hidden">
           <div className="grid grid-cols-[140px_1fr] md:grid-cols-[180px_1fr]">
             {/* Header Row */}
-            <div className="bg-gray-800/50 px-4 py-3 font-semibold text-sm text-gray-300 border-b border-white/10">
+            <div className="bg-white/[0.04] px-4 py-3 font-semibold text-sm text-[#c9cde0] border-b border-white/10">
               Time
             </div>
-            <div className="bg-gray-800/50 px-4 py-3 font-semibold text-sm text-gray-300 border-b border-white/10">
+            <div className="bg-white/[0.04] px-4 py-3 font-semibold text-sm text-[#c9cde0] border-b border-white/10">
               Event
             </div>
 
             {/* Schedule Items */}
             {currentSchedule.map((item, index) => (
               <React.Fragment key={index}>
-                <div className={`px-4 py-3 text-sm font-medium text-gray-400 ${
-                  index % 2 === 0 ? 'bg-gray-800/20' : ''
+                <div className={`px-4 py-3 text-sm font-medium text-[#9aa0b4] ${
+                  index % 2 === 0 ? 'bg-white/[0.04]' : ''
                 } ${index !== currentSchedule.length - 1 ? 'border-b border-white/5' : ''}`}>
                   {item.time}
                 </div>
                 <div className={`px-4 py-3 text-sm ${
-                  index % 2 === 0 ? 'bg-gray-800/20' : ''
+                  index % 2 === 0 ? 'bg-white/[0.04]' : ''
                 } ${index !== currentSchedule.length - 1 ? 'border-b border-white/5' : ''}`}>
                   <span className={getEventColor(item.event)}>
                     {item.event}
@@ -148,20 +148,20 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ onClose }) => {
         {/* Legend */}
         <div className="mt-6 flex flex-wrap gap-4 text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-purple-400"></span>
-            <span className="text-gray-400">Workshops</span>
+            <span className="w-3 h-3 rounded-full bg-[#fcd20f]"></span>
+            <span className="text-[#9aa0b4]">Workshops</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-yellow-400"></span>
-            <span className="text-gray-400">Meals</span>
+            <span className="w-3 h-3 rounded-full bg-[#fcd20f]"></span>
+            <span className="text-[#9aa0b4]">Meals</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-blue-400"></span>
-            <span className="text-gray-400">Presentations</span>
+            <span className="w-3 h-3 rounded-full bg-[#8fa8f0]"></span>
+            <span className="text-[#9aa0b4]">Presentations</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-pink-400"></span>
-            <span className="text-gray-400">Social Events</span>
+            <span className="w-3 h-3 rounded-full bg-[#8fa8f0]"></span>
+            <span className="text-[#9aa0b4]">Social Events</span>
           </div>
         </div>
       </motion.div>

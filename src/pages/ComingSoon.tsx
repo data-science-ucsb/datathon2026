@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import dsLogo from '../assets/ds-logo.png';
 import { Button } from '../components/ui/button';
-import { EVENT_YEAR } from '../data';
+import { EVENT_YEAR, SPONSOR_EMAIL, SPONSOR_MAILTO } from '../data';
 
 /*
   2027 coming-soon page (taste-skill deal)
@@ -161,7 +161,7 @@ const ComingSoon: React.FC = () => {
                     size="lg"
                     className="bg-[#273f87] text-[#f6f4ee] shadow-none hover:bg-[#2f4ea3] focus-visible:ring-offset-[#f6f4ee]"
                   >
-                    <Link to="/sponsor">Sponsor the datathon</Link>
+                    <a href={SPONSOR_MAILTO}>Sponsor the datathon</a>
                   </Button>
                   <Button
                     asChild
@@ -273,8 +273,14 @@ const ComingSoon: React.FC = () => {
                 Sponsors fund the prizes and the food, bring mentors and datasets, and see every project at the demos.
               </p>
               <Button asChild size="lg">
-                <Link to="/sponsor">Become a sponsor</Link>
+                <a href={SPONSOR_MAILTO}>Email us about sponsoring</a>
               </Button>
+              <p className="mt-4 text-sm text-[#f6f4ee]/75">
+                Or write to{' '}
+                <a href={SPONSOR_MAILTO} className="underline decoration-[#fcd20f]/60 underline-offset-4 hover:text-[#f6f4ee]">
+                  {SPONSOR_EMAIL}
+                </a>
+              </p>
             </div>
           </div>
         </section>
