@@ -5,7 +5,8 @@ import toast, { Toaster } from 'react-hot-toast';
 import { ClipLoader } from 'react-spinners';
 import { nanoid } from 'nanoid';
 import { db } from '../firebase/config';
-import { registrationsCollection, teamsCollection } from '../firebase/eventYear';
+import { CURRENT_EVENT_YEAR, registrationsCollection, teamsCollection } from '../firebase/eventYear';
+import { TeamError, addToTeam, createOrganizerTeam, nextGenericTeamName, removeFromTeam } from '../firebase/teams';
 import { useAuth } from '../contexts/AuthContext';
 import OrganizerDashboardHeader from '../components/dashboard/OrganizerDashboardHeader';
 import OrganizerStatsOverview from '../components/dashboard/OrganizerStatsOverview';
@@ -117,6 +118,14 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
     try {
       setIsCreatingTeam(true);
       const teamNumber = getNextTeamNumber();
+      if (selectedYear === CURRENT_EVENT_YEAR) {
+        // Same storage as student teams: short code as the doc id, a "Team N" name, marked organizer-made.
+        const teamName = nextGenericTeamName(teams);
+        const teamCode = await createOrganizerTeam(teamName, teamNumber);
+        toast.success(`${teamName} created! Code: ${teamCode}`);
+        return;
+      }
+      // Older years keep their original shape.
       const teamCode = nanoid(6).toUpperCase();
       await addDoc(collection(db, teamsCollection(selectedYear)), {
         teamNumber: teamNumber,
@@ -171,16 +180,22 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
         email: member.email
       };
 
-      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
-        members: [...team.members, newMember]
-      });
+      if (selectedYear === CURRENT_EVENT_YEAR) {
+        // Same transaction students use: works on the latest team, keeps memberUids in step, and makes the
+        // first member the leader if the team has none. Organizers aren't held to the student size limit.
+        await addToTeam(teamId, newMember, { ignoreLimit: true });
+      } else {
+        await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
+          members: [...team.members, newMember]
+        });
+      }
 
       setMemberSearchTerm('');
       setShowMemberSearch(false);
       toast.success(`Added ${member.name || member.email} to ${team.teamCode}!`);
     } catch (error) {
       console.error('Error adding member:', error);
-      toast.error('Failed to add member');
+      toast.error(error instanceof TeamError ? error.message : 'Failed to add member');
     }
   };
 
@@ -189,10 +204,15 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
     if (!team) return;
 
     try {
-      const updatedMembers = team.members.filter((member) => member.uid !== memberUid);
-      await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
-        members: updatedMembers
-      });
+      if (selectedYear === CURRENT_EVENT_YEAR) {
+        // Same transaction students use: removing the leader hands the lead to the next member in join order,
+        // and removing the last person leaves the (now leaderless) team in place.
+        await removeFromTeam(teamId, memberUid, { keepEmpty: true });
+      } else {
+        await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
+          members: team.members.filter((member) => member.uid !== memberUid)
+        });
+      }
       toast.success('Member removed!');
     } catch (error) {
       console.error('Error removing member:', error);
@@ -350,6 +370,8 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
     const headers = [
       'Team Number',
       'Team Code',
+      'Team Name',
+      'Leader',
       'Member Count',
       'Member Names',
       'Member Emails',
@@ -367,6 +389,8 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
       return [
         team.teamNumber || '',
         team.teamCode,
+        team.teamName || '',
+        team.members.find((m) => m.uid === team.leaderUid)?.name || '',
         team.members.length,
         team.members.map((m) => m.name).join('; '),
         team.members.map((m) => m.email).join('; '),

@@ -151,11 +151,14 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="w-8 h-8 bg-[#fcd20f]/15 rounded-full flex items-center justify-center text-[#fcd20f] font-bold text-sm">
-                                  {team.teamNumber}
-                                </span>
-                                <h4 className="font-bold text-lg">{team.teamCode}</h4>
+                                {!team.teamName && (
+                                  <span className="w-8 h-8 bg-[#fcd20f]/15 rounded-full flex items-center justify-center text-[#fcd20f] font-bold text-sm">
+                                    {team.teamNumber}
+                                  </span>
+                                )}
+                                <h4 className="font-bold text-lg break-words">{team.teamName || team.teamCode}</h4>
                               </div>
+                              {team.teamName && <p className="text-xs font-mono tracking-[0.15em] text-[#9aa0b4] mt-1">{team.teamCode}</p>}
                               <p className="text-xs text-[#7d849b] mt-1">
                                 {team.members.length} member{team.members.length !== 1 ? 's' : ''}
                               </p>
@@ -180,7 +183,12 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                                 className="flex items-center justify-between p-2 bg-[#1c2340] rounded-xl"
                               >
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium truncate">{member.name}</p>
+                                  <p className="text-sm font-medium truncate">
+                                    {member.name}
+                                    {member.uid === team.leaderUid && (
+                                      <span className="ml-2 text-xs font-semibold text-[#fcd20f]">Leader</span>
+                                    )}
+                                  </p>
                                   <p className="text-xs text-[#7d849b] truncate">{member.email}</p>
                                 </div>
                                 <button

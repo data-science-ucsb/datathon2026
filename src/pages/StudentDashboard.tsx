@@ -10,6 +10,8 @@ import { CURRENT_EVENT_YEAR } from '../firebase/eventYear';
 import RegistrationCard from '../components/dashboard/RegistrationCard';
 import RegistrationModal from '../components/dashboard/RegistrationModal';
 import StudentResources from '../components/dashboard/StudentResources';
+import TeamSection from '../components/dashboard/TeamSection';
+import { leaveAllTeams, teamDisplayName, type Team } from '../firebase/teams';
 
 interface Registration {
   uid: string;
@@ -33,20 +35,6 @@ interface Registration {
   isCheckedIn?: boolean;
 }
 
-interface TeamMember {
-  uid: string;
-  name: string;
-  email: string;
-}
-
-interface Team {
-  id: string;
-  teamNumber: number;
-  teamCode: string;
-  members: TeamMember[];
-  createdAt: string;
-}
-
 interface StudentDashboardProps {
   userRegistration: Registration;
   currentUserId: string;
@@ -56,7 +44,8 @@ interface StudentDashboardProps {
 const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, currentUserId, onRefresh }) => {
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
-  const [userTeam, setUserTeam] = useState<Team | null>(null);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [tab, setTab] = useState<'application' | 'team' | 'event'>('application');
   const [confirmingUnsubmit, setConfirmingUnsubmit] = useState(false);
   const [unsubmitting, setUnsubmitting] = useState(false);
   const [unsubmitError, setUnsubmitError] = useState('');
@@ -64,30 +53,40 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   const navigate = useNavigate();
 
   const isCheckedIn = userRegistration?.isCheckedIn ?? false;
+  const applicationDone = userRegistration?.applicationCompleted ?? false;
 
-  // Listen for team assignment
+  // Every student sees this year's teams so they can browse them; an organizer can also put them on one.
   useEffect(() => {
-    if (!currentUserId || !isCheckedIn) {
-      setUserTeam(null);
-      return;
-    }
-
-    const unsubscribe = onSnapshot(collection(db, teamsCollection()), (snapshot) => {
-      let foundTeam: Team | null = null;
-      snapshot.forEach((teamDoc) => {
-        const teamData = teamDoc.data() as Omit<Team, 'id'> & { eventYear?: number };
-        if (teamData.members?.some((member) => member.uid === currentUserId)) {
-          foundTeam = {
+    const unsubscribe = onSnapshot(
+      collection(db, teamsCollection()),
+      (snapshot) => {
+        // Fill in defaults so a hand-made or half-written team doc can't crash the page.
+        const list = snapshot.docs.map((teamDoc) => {
+          const data = teamDoc.data();
+          return {
+            ...data,
             id: teamDoc.id,
-            ...teamData
+            teamCode: data.teamCode ?? teamDoc.id,
+            createdAt: data.createdAt ?? '',
+            members: Array.isArray(data.members)
+              ? data.members.map((member: Partial<Team['members'][number]>) => ({
+                  uid: member?.uid ?? '',
+                  name: member?.name || 'Unknown',
+                  email: member?.email ?? '',
+                }))
+              : [],
           } as Team;
-        }
-      });
-      setUserTeam(foundTeam);
-    });
-
+        });
+        list.sort((a, b) => (a.teamNumber || 0) - (b.teamNumber || 0) || a.createdAt.localeCompare(b.createdAt));
+        setTeams(list);
+      },
+      (error) => console.error('Error loading teams:', error)
+    );
     return () => unsubscribe();
-  }, [currentUserId, isCheckedIn]);
+  }, []);
+
+  const userTeam = teams.find((team) => team.members?.some((member) => member.uid === currentUserId)) ?? null;
+  const nextTeamNumber = teams.reduce((max, team) => Math.max(max, team.teamNumber || 0), 0) + 1;
 
   const handleLogout = async () => {
     try {
@@ -98,15 +97,16 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
     }
   };
 
-  const applicationDone = userRegistration?.applicationCompleted ?? false;
   // Only before an organizer has made a decision or checked them in.
   const canUnsubmit = applicationDone && userRegistration.status === 'submitted' && !isCheckedIn;
 
   // Puts the registration back to how it was before submitting. The answers stay as a draft.
+  // Being on a team needs a submitted application, so they leave their team first (lead passes on as usual).
   const handleUnsubmit = async () => {
     setUnsubmitting(true);
     setUnsubmitError('');
     try {
+      await leaveAllTeams(currentUserId);
       await updateDoc(doc(db, registrationsCollection(), currentUserId), {
         status: 'incomplete',
         applicationCompleted: false,
@@ -125,10 +125,18 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   const steps = [
     { label: 'Create your account', done: true },
     { label: 'Submit your application', done: applicationDone },
+    { label: 'Join a team', done: !!userTeam },
     { label: 'Check in at the event', done: applicationDone && isCheckedIn },
-    { label: 'Join a team', done: applicationDone && isCheckedIn && !!userTeam },
   ];
   const currentStep = steps.findIndex((step) => !step.done);
+
+  const tabs = [
+    { id: 'application' as const, label: 'Application' },
+    { id: 'team' as const, label: 'My team' },
+    ...(isCheckedIn ? [{ id: 'event' as const, label: 'Event' }] : []),
+  ];
+  // Falls back if the event tab goes away (e.g. an organizer undoes a check-in).
+  const activeTab = tabs.some((item) => item.id === tab) ? tab : 'application';
 
   if (showApplicationForm) {
     return (
@@ -197,59 +205,88 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
               );
             })}
           </ol>
+        </section>
 
-          <div className="mt-8 pt-6 border-t border-[#151a2d]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            {!applicationDone ? (
-              <>
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-tight">Finish your application</h2>
-                  <p className="mt-1 text-[#5b6070]">It takes about five minutes, and you can save and come back.</p>
-                </div>
-                <Button
-                  onClick={() => setShowApplicationForm(true)}
-                  className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
-                >
-                  Complete your application
-                </Button>
-              </>
-            ) : !isCheckedIn ? (
-              confirmingUnsubmit ? (
-                <>
-                  <div>
-                    <h2 className="font-display text-2xl font-semibold tracking-tight">Unsubmit your application?</h2>
-                    <p className="mt-1 text-[#5b6070]">
-                      You won't be registered until you submit again. Your answers stay saved so you can edit them.
-                    </p>
-                    {unsubmitError && <p role="alert" className="mt-2 text-sm text-red-700">{unsubmitError}</p>}
-                  </div>
-                  <div className="flex flex-col gap-3 sm:flex-row">
+        {/* Tabs */}
+        <div role="tablist" aria-label="Dashboard sections" className="flex flex-wrap gap-2 mb-6">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              role="tab"
+              id={`tab-${item.id}`}
+              aria-selected={activeTab === item.id}
+              aria-controls={`panel-${item.id}`}
+              onClick={() => setTab(item.id)}
+              className={`h-11 px-5 rounded-full text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcd20f] ${
+                activeTab === item.id
+                  ? 'bg-[#f6f4ee] text-[#151a2d]'
+                  : 'border border-[#f6f4ee]/20 text-[#f6f4ee] hover:border-[#f6f4ee]/45 hover:bg-[#f6f4ee]/[0.06]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+          {activeTab === 'application' && (
+            <div className="space-y-6">
+              <section className="rounded-3xl bg-[#f6f4ee] text-[#151a2d] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                {!applicationDone ? (
+                  <>
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold tracking-tight">Finish your application</h2>
+                      <p className="mt-1 text-[#5b6070]">It takes about five minutes, and you can save and come back.</p>
+                    </div>
                     <Button
-                      variant="outline"
-                      onClick={() => {
-                        setConfirmingUnsubmit(false);
-                        setUnsubmitError('');
-                      }}
-                      disabled={unsubmitting}
-                      className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
-                    >
-                      Keep it submitted
-                    </Button>
-                    <Button
-                      onClick={handleUnsubmit}
-                      disabled={unsubmitting}
+                      onClick={() => setShowApplicationForm(true)}
                       className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
                     >
-                      {unsubmitting ? 'Unsubmitting...' : 'Yes, unsubmit'}
+                      Complete your application
                     </Button>
-                  </div>
-                </>
-              ) : (
-                <>
+                  </>
+                ) : isCheckedIn ? (
                   <div>
-                    <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
-                    <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
+                    <h2 className="font-display text-2xl font-semibold tracking-tight">You're checked in</h2>
+                    <p className="mt-1 text-[#5b6070]">See the event tab for tracks, the schedule and resources.</p>
                   </div>
-                  <div className="flex flex-col gap-3 sm:flex-row">
+                ) : confirmingUnsubmit ? (
+                  <>
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold tracking-tight">Unsubmit your application?</h2>
+                      <p className="mt-1 text-[#5b6070]">
+                        You won't be registered until you submit again. Your answers stay saved so you can edit them.
+                        {userTeam && ` You'll also be taken off ${teamDisplayName(userTeam)}.`}
+                      </p>
+                      {unsubmitError && <p role="alert" className="mt-2 text-sm text-red-700">{unsubmitError}</p>}
+                    </div>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setConfirmingUnsubmit(false);
+                          setUnsubmitError('');
+                        }}
+                        disabled={unsubmitting}
+                        className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
+                      >
+                        Keep it submitted
+                      </Button>
+                      <Button
+                        onClick={handleUnsubmit}
+                        disabled={unsubmitting}
+                        className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
+                      >
+                        {unsubmitting ? 'Unsubmitting...' : 'Yes, unsubmit'}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
+                      <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
+                    </div>
                     {canUnsubmit && (
                       <Button
                         variant="outline"
@@ -259,80 +296,31 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                         Unsubmit
                       </Button>
                     )}
-                    <Button
-                      onClick={() => setSelectedRegistration(userRegistration)}
-                      className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
-                    >
-                      View my application
-                    </Button>
-                  </div>
-                </>
-              )
-            ) : !userTeam ? (
-              <div>
-                <h2 className="font-display text-2xl font-semibold tracking-tight">You're checked in</h2>
-                <p className="mt-1 text-[#5b6070]">An organizer will put you on a team soon. It will show up here.</p>
-              </div>
-            ) : (
-              <div>
-                <h2 className="font-display text-2xl font-semibold tracking-tight">You're on team {userTeam.teamCode}</h2>
-                <p className="mt-1 text-[#5b6070]">Pick a track below and start building. Good luck!</p>
-              </div>
-            )}
-          </div>
-        </section>
+                  </>
+                )}
+              </section>
 
-        {applicationDone && (
-          isCheckedIn ? (
-            <div className="space-y-6">
-              {userTeam && (
-                <section className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8">
-                  <div className="flex flex-wrap items-baseline justify-between gap-3 mb-6">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Team {userTeam.teamNumber}</p>
-                      <h2 className="font-display text-3xl font-semibold tracking-tight">
-                        Team code <span className="text-[#fcd20f]">{userTeam.teamCode}</span>
-                      </h2>
-                    </div>
-                    <p className="text-sm text-[#9aa0b4]">
-                      {userTeam.members.length} member{userTeam.members.length !== 1 ? 's' : ''}
-                    </p>
-                  </div>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {userTeam.members.map((member) => {
-                      const isYou = member.uid === currentUserId;
-                      return (
-                        <li
-                          key={member.uid}
-                          className={`flex items-center gap-3 rounded-2xl p-3 ${
-                            isYou ? 'bg-[#273f87]/50 border border-[#3a56a8]' : 'bg-white/[0.04] border border-white/5'
-                          }`}
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f6f4ee] text-[#151a2d] font-display font-semibold">
-                            {member.name.charAt(0).toUpperCase()}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium">
-                              {member.name}
-                              {isYou && <span className="ml-2 text-xs font-semibold text-[#fcd20f]">You</span>}
-                            </span>
-                            <span className="block truncate text-sm text-[#9aa0b4]">{member.email}</span>
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
+              {applicationDone && (
+                <RegistrationCard
+                  registration={userRegistration}
+                  onViewDetails={() => setSelectedRegistration(userRegistration)}
+                />
               )}
-              <StudentResources />
             </div>
-          ) : (
-            <RegistrationCard
-              registration={userRegistration}
-              onViewDetails={() => setSelectedRegistration(userRegistration)}
+          )}
+
+          {activeTab === 'team' && (
+            <TeamSection
+              me={{ uid: currentUserId, name: userRegistration.name || 'Unknown', email: userRegistration.email }}
+              myTeam={userTeam}
+              teams={teams}
+              canJoin={applicationDone}
+              nextTeamNumber={nextTeamNumber}
             />
-          )
-        )}
+          )}
+
+          {activeTab === 'event' && <StudentResources />}
+        </div>
       </div>
 
       {selectedRegistration && (

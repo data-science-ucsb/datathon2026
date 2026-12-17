@@ -1,0 +1,307 @@
+import React, { useMemo, useState } from 'react';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import {
+  MAX_TEAM_NAME_LENGTH,
+  MAX_TEAM_SIZE,
+  TeamError,
+  createTeam,
+  isOrganizerTeam,
+  joinTeam,
+  makeLeader,
+  removeFromTeam,
+  teamDisplayName,
+  type Team,
+  type TeamMember,
+} from '../../firebase/teams';
+
+interface TeamSectionProps {
+  me: TeamMember;
+  myTeam: Team | null;
+  teams: Team[];
+  // Starting or joining a team needs a submitted application; leaving or managing one doesn't.
+  canJoin: boolean;
+  nextTeamNumber: number;
+}
+
+const messageFor = (error: unknown, fallback: string) => {
+  if (error instanceof TeamError) return error.message;
+  console.error(error);
+  return fallback;
+};
+
+const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, nextTeamNumber }) => {
+  const [teamName, setTeamName] = useState('');
+  const [search, setSearch] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [createError, setCreateError] = useState('');
+  const [listError, setListError] = useState('');
+  const [teamError, setTeamError] = useState('');
+  const [confirming, setConfirming] = useState<string | null>(null);
+
+  const run = async (key: string, action: () => Promise<unknown>, onError: (message: string) => void, fallback: string) => {
+    setBusy(key);
+    onError('');
+    try {
+      await action();
+      setConfirming(null);
+    } catch (error) {
+      onError(messageFor(error, fallback));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Matches the team name or any member's name.
+  const visibleTeams = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return teams;
+    return teams.filter(
+      (team) =>
+        teamDisplayName(team).toLowerCase().includes(term) ||
+        team.members.some((member) => member.name.toLowerCase().includes(term))
+    );
+  }, [teams, search]);
+
+  const isLeader = myTeam?.leaderUid === me.uid;
+
+  return (
+    <div className="space-y-6">
+      {myTeam ? (
+        <section className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">
+                Your team{isLeader ? ' · You lead it' : ''}
+              </p>
+              <h2 className="font-display text-3xl font-semibold tracking-tight">{teamDisplayName(myTeam)}</h2>
+            </div>
+            <p className="text-sm text-[#9aa0b4]">
+              {myTeam.members.length > MAX_TEAM_SIZE
+                ? `${myTeam.members.length} members`
+                : `${myTeam.members.length} of ${MAX_TEAM_SIZE} spots filled`}
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {myTeam.members.map((member) => {
+              const isYou = member.uid === me.uid;
+              const removeKey = `remove:${member.uid}`;
+              const leadKey = `lead:${member.uid}`;
+              return (
+                <li
+                  key={member.uid}
+                  className={`rounded-2xl p-3 ${
+                    isYou ? 'bg-[#273f87]/50 border border-[#3a56a8]' : 'bg-white/[0.04] border border-white/5'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f6f4ee] text-[#151a2d] font-display font-semibold">
+                      {member.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">
+                        {member.name}
+                        {isYou && <span className="ml-2 text-xs font-semibold text-[#fcd20f]">You</span>}
+                        {member.uid === myTeam.leaderUid && (
+                          <span className="ml-2 text-xs font-semibold text-[#9fb4f0]">Leader</span>
+                        )}
+                      </span>
+                      <span className="block truncate text-sm text-[#9aa0b4]">{member.email}</span>
+                    </span>
+                  </div>
+
+                  {isLeader && !isYou && (
+                    confirming === removeKey ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="text-sm">Remove {member.name}?</span>
+                        <Button
+                          size="sm"
+                          variant="light"
+                          disabled={busy !== null}
+                          onClick={() => run(removeKey, () => removeFromTeam(myTeam.id, member.uid), setTeamError, "Couldn't remove them. Please try again.")}
+                        >
+                          {busy === removeKey ? 'Removing...' : 'Remove'}
+                        </Button>
+                        <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy !== null}
+                          onClick={() => run(leadKey, () => makeLeader(myTeam.id, member.uid), setTeamError, "Couldn't hand over leadership. Please try again.")}
+                        >
+                          {busy === leadKey ? 'Updating...' : 'Make leader'}
+                        </Button>
+                        <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setConfirming(removeKey)}>
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {teamError && <p role="alert" className="mt-4 text-sm text-red-400">{teamError}</p>}
+
+          <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
+            {confirming === 'leave' ? (
+              <>
+                <span className="text-sm">
+                  {myTeam.members.length === 1 && !isOrganizerTeam(myTeam)
+                    ? "You're the only member, so leaving deletes the team."
+                    : isLeader
+                      ? `Leave the team? ${myTeam.members.find((member) => member.uid !== me.uid)?.name} will become the leader.`
+                      : 'Leave the team?'}
+                </span>
+                <Button
+                  size="sm"
+                  variant="light"
+                  disabled={busy !== null}
+                  onClick={() => run('leave', () => removeFromTeam(myTeam.id, me.uid), setTeamError, "Couldn't leave the team. Please try again.")}
+                >
+                  {busy === 'leave' ? 'Leaving...' : 'Leave team'}
+                </Button>
+                <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>
+                  Stay
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => setConfirming('leave')}>
+                Leave team
+              </Button>
+            )}
+          </div>
+        </section>
+      ) : canJoin ? (
+        <form
+          className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // Names are unique (ignoring case and spaces at the ends), so two teams can't both be "Team 1".
+            const taken = teams.some((team) => teamDisplayName(team).trim().toLowerCase() === teamName.trim().toLowerCase());
+            if (taken) {
+              setCreateError(`There's already a team called "${teamName.trim()}". Pick another name.`);
+              return;
+            }
+            run('create', () => createTeam(me, teamName, nextTeamNumber), setCreateError, "Couldn't create your team. Please try again.");
+          }}
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Start a team</p>
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Create your own team</h2>
+          <p className="mt-2 text-[#9aa0b4]">
+            You'll be the team leader. Teams are up to {MAX_TEAM_SIZE} people, and anyone can find yours in the list below and join.
+          </p>
+          <div className="mt-5 flex flex-col sm:flex-row sm:items-end gap-3">
+            <div className="flex-1">
+              <Label htmlFor="team-name" className="mb-2">Team name</Label>
+              <Input
+                id="team-name"
+                value={teamName}
+                maxLength={MAX_TEAM_NAME_LENGTH}
+                onChange={(event) => setTeamName(event.target.value)}
+                placeholder="e.g. Null Hypothesis"
+                disabled={busy !== null}
+              />
+            </div>
+            <Button type="submit" disabled={busy !== null || !teamName.trim()}>
+              {busy === 'create' ? 'Creating...' : 'Create team'}
+            </Button>
+          </div>
+          {createError && <p role="alert" className="mt-2 text-sm text-red-400">{createError}</p>}
+        </form>
+      ) : (
+        <section className="rounded-3xl bg-[#f6f4ee] text-[#151a2d] p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Submit your application first</h2>
+          <p className="mt-1 text-[#5b6070]">Once it's in, you can start a team or join one below.</p>
+        </section>
+      )}
+
+      <section className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Find a team</p>
+            <h2 className="font-display text-3xl font-semibold tracking-tight">All teams</h2>
+            <p className="mt-2 text-[#9aa0b4]">
+              {teams.length} team{teams.length !== 1 ? 's' : ''} so far.
+              {myTeam ? ' Leave your current team to join a different one.' : ''}
+            </p>
+          </div>
+          <div className="w-full sm:w-72">
+            <Label htmlFor="team-search" className="sr-only">Search teams</Label>
+            <Input
+              id="team-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by team or member name"
+            />
+          </div>
+        </div>
+
+        {listError && <p role="alert" className="mb-4 text-sm text-red-400">{listError}</p>}
+
+        {visibleTeams.length === 0 ? (
+          <p className="py-8 text-center text-[#9aa0b4]">
+            {teams.length === 0 ? 'No teams yet. Be the first to start one.' : `No teams match "${search.trim()}".`}
+          </p>
+        ) : (
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visibleTeams.map((team) => {
+              const isMine = team.id === myTeam?.id;
+              const isFull = team.members.length >= MAX_TEAM_SIZE;
+              const joinKey = `join:${team.id}`;
+              const leader = team.members.find((member) => member.uid === team.leaderUid);
+              return (
+                <li
+                  key={team.id}
+                  className={`rounded-2xl p-4 flex flex-col ${
+                    isMine ? 'bg-[#273f87]/40 border border-[#3a56a8]' : 'bg-white/[0.04] border border-white/5'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-display text-lg font-semibold break-words min-w-0">{teamDisplayName(team)}</h3>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        isFull ? 'bg-white/10 text-[#9aa0b4]' : 'bg-[#fcd20f]/15 text-[#fcd20f]'
+                      }`}
+                    >
+                      {team.members.length}/{MAX_TEAM_SIZE}
+                    </span>
+                  </div>
+                  {leader && <p className="mt-1 text-sm text-[#9aa0b4]">Led by {leader.name}</p>}
+                  <p className="mt-3 text-sm text-[#f6f4ee]/85 flex-1">
+                    {team.members.length > 0 ? team.members.map((member) => member.name).join(', ') : 'No members yet'}
+                  </p>
+                  <div className="mt-4">
+                    {isMine ? (
+                      <span className="text-sm font-semibold text-[#fcd20f]">Your team</span>
+                    ) : !myTeam && canJoin ? (
+                      <Button
+                        size="sm"
+                        variant={isFull ? 'outline' : 'light'}
+                        disabled={busy !== null || isFull}
+                        onClick={() => run(joinKey, () => joinTeam(me, team.id), setListError, "Couldn't join that team. Please try again.")}
+                      >
+                        {isFull ? 'Full' : busy === joinKey ? 'Joining...' : 'Join team'}
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default TeamSection;
