@@ -7,3 +7,16 @@
 body {
   font-family: 'Inter', sans-serif;
 }
+
+/* Native <select> popups render with the OS's light theme by default, while
+   the options inherit the site's light text color, making them unreadable.
+   Force a dark popup that matches the site. */
+select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: #151a2d;
+  color: #f6f4ee;
+}
