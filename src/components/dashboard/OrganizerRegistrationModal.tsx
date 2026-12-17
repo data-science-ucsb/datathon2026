@@ -75,6 +75,11 @@ const OrganizerRegistrationModal: React.FC<OrganizerRegistrationModalProps> = ({
             </div>
           </div>
 
+          <div>
+            <p className="text-sm text-[#7d849b]">Text Updates</p>
+            <p className="text-lg font-medium">{registration.smsOptIn ? 'Yes' : 'No'}</p>
+          </div>
+
           {registration.applicationCompleted && (
             <>
               <div>

@@ -6,6 +6,7 @@ export interface Registration {
   year?: string;
   major?: string;
   phone?: string | null;
+  smsOptIn?: boolean;
   dietaryRestrictions?: string;
   hasTeam?: string;
   hackathonExperience?: number;

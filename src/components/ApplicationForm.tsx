@@ -3,6 +3,7 @@ import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { CURRENT_EVENT_YEAR, registrationsCollection } from '../firebase/eventYear';
 import { db } from '../firebase/config';
 import toast, { Toaster } from 'react-hot-toast';
+import ApplicationConfirmation from './dashboard/ApplicationConfirmation';
 
 interface ApplicationFormProps {
   uid: string;
@@ -16,6 +17,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
   const [year, setYear] = useState('');
   const [major, setMajor] = useState('');
   const [phone, setPhone] = useState('');
+  const [smsOptIn, setSmsOptIn] = useState(false);
   const [dietaryRestrictions, setDietaryRestrictions] = useState('');
   const [hasTeam, setHasTeam] = useState('');
   const [hackathonExperience, setHackathonExperience] = useState<number>(0);
@@ -25,6 +27,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [initialLoad, setInitialLoad] = useState(true);
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   useEffect(() => {
     // Load existing draft data if available
@@ -38,6 +41,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
           setYear(data.year || '');
           setMajor(data.major || '');
           setPhone(data.phone || '');
+          setSmsOptIn(data.smsOptIn === true);
           setDietaryRestrictions(data.dietaryRestrictions || '');
           setHasTeam(data.hasTeam || '');
           setHackathonExperience(data.hackathonExperience || 0);
@@ -65,6 +69,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
         year: year || null,
         major: major || null,
         phone: phone || null,
+        smsOptIn,
         dietaryRestrictions: dietaryRestrictions || null,
         hasTeam: hasTeam || null,
         hackathonExperience: hackathonExperience || null,
@@ -93,6 +98,12 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
       return;
     }
 
+    if (smsOptIn && phone.length < 10) {
+      setError('Enter a phone number to get text notifications');
+      toast.error('Enter a phone number to get text notifications');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -103,6 +114,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
         year,
         major,
         phone: phone || null,
+        smsOptIn,
         dietaryRestrictions,
         hasTeam,
         hackathonExperience,
@@ -113,10 +125,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
         applicationSubmittedAt: new Date().toISOString()
       });
 
-      toast.success('Application submitted successfully!');
-      setTimeout(() => {
-        onComplete();
-      }, 1000);
+      setShowConfirmation(true);
     } catch (err: any) {
       toast.error('Failed to submit application');
       setError(err.message || 'Failed to submit application');
@@ -139,6 +148,12 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
   return (
     <div className="font-text bg-[#1a2038] border border-[#f6f4ee]/[0.08] rounded-[28px] p-6 sm:p-10 text-[#f6f4ee]">
       <Toaster position="top-center" />
+      {showConfirmation && (
+        <ApplicationConfirmation
+          firstName={name.trim().split(/\s+/)[0] || undefined}
+          onClose={onComplete}
+        />
+      )}
 
       <div className="mb-6">
         <h2 className="font-display text-[34px] leading-tight tracking-[-0.03em] mb-2">Complete your application</h2>
@@ -206,14 +221,30 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ uid, onComplete, onEx
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Phone Number (Optional)</label>
+          <label htmlFor="phone" className="block text-sm font-medium mb-2">
+            Phone Number {smsOptIn ? '*' : '(Optional)'}
+          </label>
           <input
+            id="phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+            required={smsOptIn}
+            minLength={smsOptIn ? 10 : undefined}
             className="w-full h-11 px-4 rounded-xl bg-[#f6f4ee]/[0.04] border border-[#f6f4ee]/[0.12] text-[#f6f4ee] hover:border-[#f6f4ee]/25 focus:outline-none focus:border-[#fcd20f]/70 focus:ring-2 focus:ring-[#fcd20f]/25 transition-colors"
             placeholder="1234567890"
           />
+          <label className="mt-3 flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={smsOptIn}
+              onChange={(e) => setSmsOptIn(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#fcd20f]"
+            />
+            <span className="text-sm text-[#9aa0b4]">
+              Text me updates about UCSB Datathon {CURRENT_EVENT_YEAR} at this number. Message and data rates may apply.
+            </span>
+          </label>
         </div>
 
         <div>

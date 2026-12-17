@@ -8,6 +8,7 @@ interface Registration {
   year?: string;
   major?: string;
   phone?: string | null;
+  smsOptIn?: boolean;
   dietaryRestrictions?: string;
   hasTeam?: string;
   hackathonExperience?: number;
@@ -92,6 +93,11 @@ const RegistrationModal: React.FC<RegistrationModalProps> = ({ registration, onC
               <p className="text-sm text-[#7d849b]">Phone</p>
               <p className="text-lg font-medium">{registration.phone || 'Not provided'}</p>
             </div>
+          </div>
+
+          <div>
+            <p className="text-sm text-[#7d849b]">Text Updates</p>
+            <p className="text-lg font-medium">{registration.smsOptIn ? 'Yes' : 'No'}</p>
           </div>
 
           <div>

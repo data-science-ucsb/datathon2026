@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, deleteField, doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { teamsCollection } from '../firebase/eventYear';
+import { registrationsCollection, teamsCollection } from '../firebase/eventYear';
 import { useAuth } from '../contexts/AuthContext';
 import ApplicationForm from '../components/ApplicationForm';
 import { Button } from '../components/ui/button';
@@ -19,6 +19,7 @@ interface Registration {
   year?: string;
   major?: string;
   phone?: string | null;
+  smsOptIn?: boolean;
   dietaryRestrictions?: string;
   hasTeam?: string;
   hackathonExperience?: number;
@@ -56,6 +57,9 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
   const [userTeam, setUserTeam] = useState<Team | null>(null);
+  const [confirmingUnsubmit, setConfirmingUnsubmit] = useState(false);
+  const [unsubmitting, setUnsubmitting] = useState(false);
+  const [unsubmitError, setUnsubmitError] = useState('');
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -95,6 +99,27 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   };
 
   const applicationDone = userRegistration?.applicationCompleted ?? false;
+  // Only before an organizer has made a decision or checked them in.
+  const canUnsubmit = applicationDone && userRegistration.status === 'submitted' && !isCheckedIn;
+
+  // Puts the registration back to how it was before submitting. The answers stay as a draft.
+  const handleUnsubmit = async () => {
+    setUnsubmitting(true);
+    setUnsubmitError('');
+    try {
+      await updateDoc(doc(db, registrationsCollection(), currentUserId), {
+        status: 'incomplete',
+        applicationCompleted: false,
+        applicationSubmittedAt: deleteField(),
+      });
+      setConfirmingUnsubmit(false);
+    } catch (error) {
+      console.error('Failed to unsubmit application', error);
+      setUnsubmitError("Couldn't unsubmit your application. Please try again.");
+    } finally {
+      setUnsubmitting(false);
+    }
+  };
   const firstName = userRegistration?.name?.trim().split(/\s+/)[0];
 
   const steps = [
@@ -188,18 +213,61 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                 </Button>
               </>
             ) : !isCheckedIn ? (
-              <>
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
-                  <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
-                </div>
-                <Button
-                  onClick={() => setSelectedRegistration(userRegistration)}
-                  className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
-                >
-                  View my application
-                </Button>
-              </>
+              confirmingUnsubmit ? (
+                <>
+                  <div>
+                    <h2 className="font-display text-2xl font-semibold tracking-tight">Unsubmit your application?</h2>
+                    <p className="mt-1 text-[#5b6070]">
+                      You won't be registered until you submit again. Your answers stay saved so you can edit them.
+                    </p>
+                    {unsubmitError && <p role="alert" className="mt-2 text-sm text-red-700">{unsubmitError}</p>}
+                  </div>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setConfirmingUnsubmit(false);
+                        setUnsubmitError('');
+                      }}
+                      disabled={unsubmitting}
+                      className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
+                    >
+                      Keep it submitted
+                    </Button>
+                    <Button
+                      onClick={handleUnsubmit}
+                      disabled={unsubmitting}
+                      className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
+                    >
+                      {unsubmitting ? 'Unsubmitting...' : 'Yes, unsubmit'}
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
+                    <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
+                  </div>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    {canUnsubmit && (
+                      <Button
+                        variant="outline"
+                        onClick={() => setConfirmingUnsubmit(true)}
+                        className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
+                      >
+                        Unsubmit
+                      </Button>
+                    )}
+                    <Button
+                      onClick={() => setSelectedRegistration(userRegistration)}
+                      className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
+                    >
+                      View my application
+                    </Button>
+                  </div>
+                </>
+              )
             ) : !userTeam ? (
               <div>
                 <h2 className="font-display text-2xl font-semibold tracking-tight">You're checked in</h2>
