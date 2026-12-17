@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import dsLogo from '../assets/ds-logo.png';
 import { Button } from '../components/ui/button';
-import { EVENT_YEAR, SPONSOR_EMAIL, SPONSOR_MAILTO } from '../data';
+import { EVENT_YEAR, REGISTRATION_CLOSES, REGISTRATION_OPENS, SPONSOR_EMAIL, SPONSOR_MAILTO } from '../data';
 
 /*
   2027 coming-soon page (taste-skill deal)
@@ -81,7 +81,11 @@ const ComingSoon: React.FC = () => {
     q: 'What is the UCSB Datathon?',
     a: 'A 36-hour hackathon at UC Santa Barbara, hosted by Data Science UCSB. Teams spend the weekend building projects on real, open-ended datasets, then present them to judges.',
   },
-  { q: 'When is it?', a: "We're setting the 2027 dates now. They'll go up on this page along with registration." },
+  {
+    q: 'When is registration?',
+    a: `Registration opens ${REGISTRATION_OPENS} and closes ${REGISTRATION_CLOSES}, ${EVENT_YEAR}. You'll register on this site.`,
+  },
+  { q: 'When is the datathon?', a: "We're setting the 2027 event dates now. They'll go up on this page soon." },
   { q: 'Who can participate?', a: 'Any student with a passion for data and software. It is open to all university students in the United States.' },
   { q: 'How big are teams?', a: 'Two to five people. Form your own team, or find one at our team-finding socials.' },
   { q: 'Does it cost anything?', a: 'No. The datathon is free for every registered participant, and we provide food, swag and sponsor resources.' },
@@ -151,10 +155,19 @@ const ComingSoon: React.FC = () => {
                 >
                   UCSB Datathon {EVENT_YEAR}
                 </motion.h1>
-                <motion.p {...enter(0.3)} className="mb-7 max-w-[42ch] text-[17px] leading-relaxed text-[#5b6070]">
-                  A free 36-hour data hackathon at UC Santa Barbara. We're setting the dates and the theme now, and
-                  registration opens on this page.
+                <motion.p {...enter(0.3)} className="mb-5 max-w-[42ch] text-[17px] leading-relaxed text-[#5b6070]">
+                  A free 36-hour data hackathon at UC Santa Barbara. We're setting the event dates and the theme now.
                 </motion.p>
+                <motion.dl {...enter(0.34)} className="mb-7 grid grid-cols-2 gap-3 sm:max-w-[360px]">
+                  <div className="rounded-2xl border border-[#151a2d]/10 px-4 py-3">
+                    <dt className="text-sm text-[#5b6070]">Registration opens</dt>
+                    <dd className="font-display text-2xl tracking-[-0.02em]">{REGISTRATION_OPENS}</dd>
+                  </div>
+                  <div className="rounded-2xl border border-[#151a2d]/10 px-4 py-3">
+                    <dt className="text-sm text-[#5b6070]">Registration closes</dt>
+                    <dd className="font-display text-2xl tracking-[-0.02em]">{REGISTRATION_CLOSES}</dd>
+                  </div>
+                </motion.dl>
                 <motion.div {...enter(0.38)} className="flex flex-col gap-3 sm:flex-row">
                   <Button
                     asChild

@@ -10,6 +10,10 @@ export const LOCATION = "Loma Pelona Center";
 export const COMING_SOON = true;
 export const EVENT_YEAR = CURRENT_EVENT_YEAR;
 
+// 2027 registration window, shown on the coming-soon page.
+export const REGISTRATION_OPENS = 'Jan 11';
+export const REGISTRATION_CLOSES = 'Feb 5';
+
 // Sponsors reach the team by email (the old sponsor inquiry form is gone).
 export const SPONSOR_EMAIL = 'datascience.ucsb@gmail.com';
 export const SPONSOR_MAILTO = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent(`Sponsoring UCSB Datathon ${EVENT_YEAR}`)}`;
