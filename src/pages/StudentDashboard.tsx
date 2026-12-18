@@ -45,7 +45,8 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [tab, setTab] = useState<'application' | 'team' | 'event'>('application');
+  // null until the student picks a tab; until then the dashboard opens on the most relevant one.
+  const [tab, setTab] = useState<'event' | 'team' | 'application' | null>(null);
   const [confirmingUnsubmit, setConfirmingUnsubmit] = useState(false);
   const [unsubmitting, setUnsubmitting] = useState(false);
   const [unsubmitError, setUnsubmitError] = useState('');
@@ -130,13 +131,16 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
   ];
   const currentStep = steps.findIndex((step) => !step.done);
 
+  // Most relevant first: Event once checked in, then My team, then Application.
   const tabs = [
-    { id: 'application' as const, label: 'Application' },
-    { id: 'team' as const, label: 'My team' },
     ...(isCheckedIn ? [{ id: 'event' as const, label: 'Event' }] : []),
+    { id: 'team' as const, label: 'My team' },
+    { id: 'application' as const, label: 'Application' },
   ];
-  // Falls back if the event tab goes away (e.g. an organizer undoes a check-in).
-  const activeTab = tabs.some((item) => item.id === tab) ? tab : 'application';
+  // Opens on Event if checked in, otherwise My team once the application is in, otherwise Application.
+  // Also the fallback if the chosen tab goes away (e.g. an organizer undoes a check-in).
+  const defaultTab = isCheckedIn ? 'event' : applicationDone ? 'team' : 'application';
+  const activeTab = tab && tabs.some((item) => item.id === tab) ? tab : defaultTab;
 
   if (showApplicationForm) {
     return (
