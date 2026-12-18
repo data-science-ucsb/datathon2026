@@ -182,8 +182,8 @@ const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ registrations, 
 
       if (selectedYear === CURRENT_EVENT_YEAR) {
         // Same transaction students use: works on the latest team, keeps memberUids in step, and makes the
-        // first member the leader if the team has none. Organizers aren't held to the student size limit.
-        await addToTeam(teamId, newMember, { ignoreLimit: true });
+        // first member the leader if the team has none. Organizers can add past the size limit and to locked teams.
+        await addToTeam(teamId, newMember, { byOrganizer: true });
       } else {
         await updateDoc(doc(db, teamsCollection(selectedYear), teamId), {
           members: [...team.members, newMember]

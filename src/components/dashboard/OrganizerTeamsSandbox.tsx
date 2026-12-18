@@ -161,6 +161,7 @@ const OrganizerTeamsSandbox: React.FC<OrganizerTeamsSandboxProps> = ({
                               {team.teamName && <p className="text-xs font-mono tracking-[0.15em] text-[#9aa0b4] mt-1">{team.teamCode}</p>}
                               <p className="text-xs text-[#7d849b] mt-1">
                                 {team.members.length} member{team.members.length !== 1 ? 's' : ''}
+                                {team.open === false && <span className="ml-2 font-semibold text-[#9aa0b4]">· Locked</span>}
                               </p>
                             </div>
                             <button

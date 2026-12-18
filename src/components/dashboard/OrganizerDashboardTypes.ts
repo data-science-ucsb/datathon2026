@@ -35,6 +35,7 @@ export interface Team {
   leaderUid?: string;
   members: TeamMember[];
   memberUids?: string[];
+  open?: boolean;
   createdBy?: 'organizer';
   createdAt: string;
   eventYear?: number;

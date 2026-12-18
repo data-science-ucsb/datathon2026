@@ -8,13 +8,14 @@
 //               leader; the first person to join it becomes the leader.
 //   members     [{ uid, name, email }]
 //   memberUids  the same uids as `members`, kept in step so the Firestore rules can check who changed what
+//   open        false when the leader has locked the team to new members (missing counts as open)
 //   createdBy   'organizer' on teams made from the organizer dashboard (they have no leader and are never
 //               deleted when the last student leaves)
 //   eventYear, createdAt
 //
 // Writes run in transactions so two people joining at once can't push a team past MAX_TEAM_SIZE.
 // That limit is enforced here for students only; organizers can add past it, and the Firestore rules don't check it.
-import { collection, deleteField, doc, getDocFromServer, getDocsFromServer, limit, query, runTransaction, where } from 'firebase/firestore';
+import { collection, deleteField, doc, getDocFromServer, getDocsFromServer, limit, query, runTransaction, updateDoc, where } from 'firebase/firestore';
 import { customAlphabet } from 'nanoid';
 import { db } from './config';
 import { CURRENT_EVENT_YEAR, registrationsCollection, teamsCollection } from './eventYear';
@@ -39,10 +40,14 @@ export interface Team {
   leaderUid?: string;
   members: TeamMember[];
   memberUids?: string[];
+  open?: boolean;
   createdBy?: 'organizer';
   createdAt: string;
   eventYear?: number;
 }
+
+// Teams made before the lock switch have no `open` field and count as open (unlocked).
+export const isTeamOpen = (team: Pick<Team, 'open'>) => team.open !== false;
 
 export const teamDisplayName = (team: Pick<Team, 'teamName' | 'teamNumber' | 'teamCode'>) =>
   team.teamName || (team.teamNumber ? `Team ${team.teamNumber}` : `Team ${team.teamCode}`);
@@ -121,6 +126,7 @@ async function writeNewTeam(fields: Record<string, unknown>): Promise<string> {
       if ((await tx.get(ref)).exists()) return false;
       tx.set(ref, {
         teamCode,
+        open: true,
         ...fields,
         eventYear: CURRENT_EVENT_YEAR,
         createdAt: new Date().toISOString(),
@@ -147,8 +153,8 @@ export async function joinTeam(me: TeamMember, teamId: string): Promise<void> {
 
 // Shared by students joining and organizers adding someone. Runs in a transaction on the latest copy of the team,
 // so a join, leave or organizer change happening at the same moment is never overwritten.
-// The size limit applies to students only; organizers pass ignoreLimit to go past it.
-export async function addToTeam(teamId: string, me: TeamMember, { ignoreLimit = false } = {}): Promise<void> {
+// The size limit and a locked team only stop students; organizers pass byOrganizer to add anyone anyway.
+export async function addToTeam(teamId: string, me: TeamMember, { byOrganizer = false } = {}): Promise<void> {
   const ref = doc(db, teamsCollection(), teamId);
   await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
@@ -157,7 +163,8 @@ export async function addToTeam(teamId: string, me: TeamMember, { ignoreLimit = 
     const members = team.members ?? [];
     const uids = storedUids(team);
     if (uids.includes(me.uid)) return;
-    if (!ignoreLimit && uids.length >= MAX_TEAM_SIZE) throw new TeamError(`That team is full (${MAX_TEAM_SIZE} people max).`);
+    if (!byOrganizer && !isTeamOpen(team)) throw new TeamError("That team is locked. Ask its leader to unlock it.");
+    if (!byOrganizer && uids.length >= MAX_TEAM_SIZE) throw new TeamError(`That team is full (${MAX_TEAM_SIZE} people max).`);
     const newUids = [...uids, me.uid];
     tx.update(ref, {
       members: [...members, me],
@@ -188,11 +195,17 @@ export async function removeFromTeam(teamId: string, uid: string, { keepEmpty = 
     tx.update(ref, {
       members: remaining,
       memberUids: remainingUids,
+      // An emptied organizer team also unlocks, so it can't stay locked with no one on it to unlock it.
       ...(remainingUids.length === 0
-        ? { leaderUid: deleteField() }
+        ? { leaderUid: deleteField(), open: true }
         : team.leaderUid === uid && { leaderUid: remainingUids[0] }),
     });
   });
+}
+
+// Leader locks (open: false) or unlocks the team to new members. People already on it are unaffected.
+export async function setTeamOpen(teamId: string, open: boolean): Promise<void> {
+  await updateDoc(doc(db, teamsCollection(), teamId), { open });
 }
 
 // Leader hands the lead to another member; the old leader stays on the team.

@@ -8,9 +8,11 @@ import {
   TeamError,
   createTeam,
   isOrganizerTeam,
+  isTeamOpen,
   joinTeam,
   makeLeader,
   removeFromTeam,
+  setTeamOpen,
   teamDisplayName,
   type Team,
   type TeamMember,
@@ -24,6 +26,16 @@ interface TeamSectionProps {
   canJoin: boolean;
   nextTeamNumber: number;
 }
+
+const LockIcon: React.FC<{ locked: boolean }> = ({ locked }) => (
+  <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+    {locked ? (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+    ) : (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+    )}
+  </svg>
+);
 
 const messageFor = (error: unknown, fallback: string) => {
   if (error instanceof TeamError) return error.message;
@@ -65,6 +77,7 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
   }, [teams, search]);
 
   const isLeader = myTeam?.leaderUid === me.uid;
+  const isLocked = !!myTeam && !isTeamOpen(myTeam);
 
   return (
     <div className="space-y-6">
@@ -72,16 +85,51 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
         <section className="rounded-3xl bg-[#1c2340] border border-white/10 p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">
-                Your team{isLeader ? ' · You lead it' : ''}
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Your team</p>
               <h2 className="font-display text-3xl font-semibold tracking-tight">{teamDisplayName(myTeam)}</h2>
+              <p className="mt-1 text-sm text-[#9aa0b4]">
+                {myTeam.members.length > MAX_TEAM_SIZE
+                  ? `${myTeam.members.length} members`
+                  : `${myTeam.members.length} of ${MAX_TEAM_SIZE} spots filled`}
+              </p>
             </div>
-            <p className="text-sm text-[#9aa0b4]">
-              {myTeam.members.length > MAX_TEAM_SIZE
-                ? `${myTeam.members.length} members`
-                : `${myTeam.members.length} of ${MAX_TEAM_SIZE} spots filled`}
-            </p>
+            <div className="flex flex-col items-start sm:items-end gap-1.5">
+              {isLeader ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isLocked}
+                  aria-describedby="team-lock-hint"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    run('lock', () => setTeamOpen(myTeam.id, isLocked), setTeamError, "Couldn't update the team. Please try again.")
+                  }
+                  className="group inline-flex items-center gap-2 text-sm font-medium disabled:opacity-60 focus-visible:outline-none"
+                >
+                  <LockIcon locked={isLocked} />
+                  Lock team
+                  <span
+                    className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[#fcd20f] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#1c2340] ${
+                      isLocked ? 'bg-[#fcd20f]' : 'bg-white/20'
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                        isLocked ? 'translate-x-5' : ''
+                      }`}
+                    />
+                  </span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                  <LockIcon locked={isLocked} />
+                  {isLocked ? 'Locked' : 'Open'}
+                </span>
+              )}
+              <p id="team-lock-hint" className="text-xs text-[#9aa0b4]">
+                {isLocked ? 'No one new can join.' : 'Anyone can join from the list.'}
+              </p>
+            </div>
           </div>
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -197,7 +245,8 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9aa0b4] mb-2">Start a team</p>
           <h2 className="font-display text-3xl font-semibold tracking-tight">Create your own team</h2>
           <p className="mt-2 text-[#9aa0b4]">
-            You'll be the team leader. Teams are up to {MAX_TEAM_SIZE} people, and anyone can find yours in the list below and join.
+            You'll be the team leader. Teams are up to {MAX_TEAM_SIZE} people, and anyone can find yours in the list below and
+            join. Once your team is set, lock it so no one else can.
           </p>
           <div className="mt-5 flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1">
@@ -207,7 +256,7 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
                 value={teamName}
                 maxLength={MAX_TEAM_NAME_LENGTH}
                 onChange={(event) => setTeamName(event.target.value)}
-                placeholder="e.g. Null Hypothesis"
+                placeholder="e.g. Team Rocket"
                 disabled={busy !== null}
               />
             </div>
@@ -257,6 +306,7 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
             {visibleTeams.map((team) => {
               const isMine = team.id === myTeam?.id;
               const isFull = team.members.length >= MAX_TEAM_SIZE;
+              const isLocked = !isTeamOpen(team);
               const joinKey = `join:${team.id}`;
               const leader = team.members.find((member) => member.uid === team.leaderUid);
               return (
@@ -270,10 +320,10 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
                     <h3 className="font-display text-lg font-semibold break-words min-w-0">{teamDisplayName(team)}</h3>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isFull ? 'bg-white/10 text-[#9aa0b4]' : 'bg-[#fcd20f]/15 text-[#fcd20f]'
+                        isFull || isLocked ? 'bg-white/10 text-[#9aa0b4]' : 'bg-[#fcd20f]/15 text-[#fcd20f]'
                       }`}
                     >
-                      {team.members.length}/{MAX_TEAM_SIZE}
+                      {isLocked ? 'Locked · ' : ''}{team.members.length}/{MAX_TEAM_SIZE}
                     </span>
                   </div>
                   {leader && <p className="mt-1 text-sm text-[#9aa0b4]">Led by {leader.name}</p>}
@@ -286,11 +336,11 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
                     ) : !myTeam && canJoin ? (
                       <Button
                         size="sm"
-                        variant={isFull ? 'outline' : 'light'}
-                        disabled={busy !== null || isFull}
+                        variant={isFull || isLocked ? 'outline' : 'light'}
+                        disabled={busy !== null || isFull || isLocked}
                         onClick={() => run(joinKey, () => joinTeam(me, team.id), setListError, "Couldn't join that team. Please try again.")}
                       >
-                        {isFull ? 'Full' : busy === joinKey ? 'Joining...' : 'Join team'}
+                        {isLocked ? 'Locked' : isFull ? 'Full' : busy === joinKey ? 'Joining...' : 'Join team'}
                       </Button>
                     ) : null}
                   </div>

@@ -168,7 +168,6 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">
               {firstName ? `Hi, ${firstName}` : 'Your dashboard'}
             </h1>
-            <p className="mt-3 text-[#9aa0b4]">Your registration, check-in and team, all in one place.</p>
           </div>
           <Button variant="outline" onClick={handleLogout}>Log out</Button>
         </div>

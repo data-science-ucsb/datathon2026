@@ -63,6 +63,7 @@ service cloud.firestore {
 
       allow update: if isSignedIn() &&
                        hasSubmitted2027Application() &&
+                       resource.data.get('open', true) == true &&
                        !(request.auth.uid in resource.data.memberUids) &&
                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberUids', 'leaderUid']) &&
                        request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid]) &&
