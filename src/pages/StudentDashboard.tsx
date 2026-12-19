@@ -235,7 +235,7 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                   <>
                     <div>
                       <h2 className="font-display text-2xl font-semibold tracking-tight">Finish your application</h2>
-                      <p className="mt-1 text-[#5b6070]">It takes about five minutes, and you can save and come back.</p>
+                      <p className="mt-1 text-[#5b6070]">About 5 minutes, and you can save and finish later. Once it's in, you can join a team.</p>
                     </div>
                     <Button
                       onClick={() => setShowApplicationForm(true)}
@@ -247,52 +247,28 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                 ) : isCheckedIn ? (
                   <div>
                     <h2 className="font-display text-2xl font-semibold tracking-tight">You're checked in</h2>
-                    <p className="mt-1 text-[#5b6070]">See the event tab for tracks, the schedule and resources.</p>
+                    <p className="mt-1 text-[#5b6070]">
+                      {userTeam
+                        ? `You're on ${teamDisplayName(userTeam)}. Tracks and the schedule are in the Event tab.`
+                        : 'Join a team in My team. Tracks and the schedule are in the Event tab.'}
+                    </p>
                   </div>
-                ) : confirmingUnsubmit ? (
-                  <>
-                    <div>
-                      <h2 className="font-display text-2xl font-semibold tracking-tight">Unsubmit your application?</h2>
-                      <p className="mt-1 text-[#5b6070]">
-                        You won't be registered until you submit again. Your answers stay saved so you can edit them.
-                        {userTeam && ` You'll also be taken off ${teamDisplayName(userTeam)}.`}
-                      </p>
-                      {unsubmitError && <p role="alert" className="mt-2 text-sm text-red-700">{unsubmitError}</p>}
-                    </div>
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setConfirmingUnsubmit(false);
-                          setUnsubmitError('');
-                        }}
-                        disabled={unsubmitting}
-                        className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
-                      >
-                        Keep it submitted
-                      </Button>
-                      <Button
-                        onClick={handleUnsubmit}
-                        disabled={unsubmitting}
-                        className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
-                      >
-                        {unsubmitting ? 'Unsubmitting...' : 'Yes, unsubmit'}
-                      </Button>
-                    </div>
-                  </>
                 ) : (
                   <>
                     <div>
                       <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
-                      <p className="mt-1 text-[#5b6070]">Check in at the front desk on event day with {userRegistration.email}.</p>
+                      <p className="mt-1 text-[#5b6070]">
+                        {userTeam
+                          ? `You're on ${teamDisplayName(userTeam)}. On event day, check in with ${userRegistration.email}.`
+                          : `Next, join or start a team. On event day, check in with ${userRegistration.email}.`}
+                      </p>
                     </div>
-                    {canUnsubmit && (
+                    {!userTeam && (
                       <Button
-                        variant="outline"
-                        onClick={() => setConfirmingUnsubmit(true)}
-                        className="border-[#151a2d]/20 text-[#151a2d] hover:border-[#151a2d]/40 hover:bg-[#151a2d]/5 focus-visible:ring-offset-[#f6f4ee]"
+                        onClick={() => setTab('team')}
+                        className="bg-[#151a2d] text-[#f6f4ee] hover:bg-[#273f87] shadow-none focus-visible:ring-offset-[#f6f4ee]"
                       >
-                        Unsubmit
+                        Find a team
                       </Button>
                     )}
                   </>
@@ -303,6 +279,43 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                 <RegistrationCard
                   registration={userRegistration}
                   onViewDetails={() => setSelectedRegistration(userRegistration)}
+                  actions={
+                    canUnsubmit && !confirmingUnsubmit ? (
+                      <Button variant="outline" size="sm" onClick={() => setConfirmingUnsubmit(true)}>
+                        Unsubmit
+                      </Button>
+                    ) : null
+                  }
+                  notice={
+                    confirmingUnsubmit && canUnsubmit ? (
+                      <div className="px-6 sm:px-8 py-5 border-b border-white/10 bg-white/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <p className="font-medium">Unsubmit your application?</p>
+                          <p className="mt-1 text-sm text-[#9aa0b4]">
+                            You'll need to submit again to take part. Your answers stay saved.
+                            {userTeam && ` You'll also leave ${teamDisplayName(userTeam)}.`}
+                          </p>
+                          {unsubmitError && <p role="alert" className="mt-2 text-sm text-red-400">{unsubmitError}</p>}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={unsubmitting}
+                            onClick={() => {
+                              setConfirmingUnsubmit(false);
+                              setUnsubmitError('');
+                            }}
+                          >
+                            Keep it submitted
+                          </Button>
+                          <Button variant="light" size="sm" disabled={unsubmitting} onClick={handleUnsubmit}>
+                            {unsubmitting ? 'Unsubmitting...' : 'Yes, unsubmit'}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null
+                  }
                 />
               )}
             </div>

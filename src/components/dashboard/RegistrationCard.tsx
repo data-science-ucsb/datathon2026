@@ -25,9 +25,13 @@ interface Registration {
 interface RegistrationCardProps {
   registration: Registration;
   onViewDetails: () => void;
+  // Extra buttons shown beside "View full details" (e.g. Unsubmit).
+  actions?: React.ReactNode;
+  // Shown between the header and the details (e.g. an unsubmit confirmation).
+  notice?: React.ReactNode;
 }
 
-const RegistrationCard: React.FC<RegistrationCardProps> = ({ registration, onViewDetails }) => {
+const RegistrationCard: React.FC<RegistrationCardProps> = ({ registration, onViewDetails, actions, notice }) => {
   const fields = [
     ['Name', registration.name],
     ['Email', registration.email],
@@ -38,8 +42,12 @@ const RegistrationCard: React.FC<RegistrationCardProps> = ({ registration, onVie
     <section className="rounded-3xl bg-[#1c2340] border border-white/10 overflow-hidden">
       <div className="p-6 sm:p-8 flex flex-wrap justify-between items-center gap-4 border-b border-white/10">
         <h2 className="font-display text-2xl font-semibold tracking-tight">My registration</h2>
-        <Button variant="outline" size="sm" onClick={onViewDetails}>View full details</Button>
+        <div className="flex flex-wrap gap-2">
+          {actions}
+          <Button variant="outline" size="sm" onClick={onViewDetails}>View full details</Button>
+        </div>
       </div>
+      {notice}
       <dl className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         {fields.map(([label, value]) => (
           <div key={label}>
