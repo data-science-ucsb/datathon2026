@@ -302,52 +302,81 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
             {teams.length === 0 ? 'No teams yet. Be the first to start one.' : `No teams match "${search.trim()}".`}
           </p>
         ) : (
-          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleTeams.map((team) => {
-              const isMine = team.id === myTeam?.id;
-              const isFull = team.members.length >= MAX_TEAM_SIZE;
-              const isLocked = !isTeamOpen(team);
-              const joinKey = `join:${team.id}`;
-              const leader = team.members.find((member) => member.uid === team.leaderUid);
-              return (
-                <li
-                  key={team.id}
-                  className={`rounded-2xl p-4 flex flex-col ${
-                    isMine ? 'bg-[#273f87]/40 border border-[#3a56a8]' : 'bg-white/[0.04] border border-white/5'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-lg font-semibold break-words min-w-0">{teamDisplayName(team)}</h3>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isFull || isLocked ? 'bg-white/10 text-[#9aa0b4]' : 'bg-[#fcd20f]/15 text-[#fcd20f]'
-                      }`}
-                    >
-                      {isLocked ? 'Locked · ' : ''}{team.members.length}/{MAX_TEAM_SIZE}
-                    </span>
-                  </div>
-                  {leader && <p className="mt-1 text-sm text-[#9aa0b4]">Led by {leader.name}</p>}
-                  <p className="mt-3 text-sm text-[#f6f4ee]/85 flex-1">
-                    {team.members.length > 0 ? team.members.map((member) => member.name).join(', ') : 'No members yet'}
-                  </p>
-                  <div className="mt-4">
-                    {isMine ? (
-                      <span className="text-sm font-semibold text-[#fcd20f]">Your team</span>
-                    ) : !myTeam && canJoin ? (
-                      <Button
-                        size="sm"
-                        variant={isFull || isLocked ? 'outline' : 'light'}
-                        disabled={busy !== null || isFull || isLocked}
-                        onClick={() => run(joinKey, () => joinTeam(me, team.id), setListError, "Couldn't join that team. Please try again.")}
+          <div className="rounded-2xl border border-white/5 overflow-hidden">
+            {/* Column headings (wide screens only; on phones each team is a small block instead) */}
+            <div aria-hidden="true" className="hidden sm:flex items-center gap-6 px-4 py-2.5 bg-white/[0.04] text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa0b4]">
+              <span className="w-56 shrink-0">Team</span>
+              <span className="flex-1">Members</span>
+              <span className="w-28 shrink-0">Spots</span>
+              <span className="w-28 shrink-0" />
+            </div>
+            <ul className="divide-y divide-white/5">
+              {visibleTeams.map((team) => {
+                const isMine = team.id === myTeam?.id;
+                const isFull = team.members.length >= MAX_TEAM_SIZE;
+                const isLocked = !isTeamOpen(team);
+                const joinKey = `join:${team.id}`;
+                const action = isMine ? (
+                  <span className="text-sm font-semibold text-[#fcd20f]">Your team</span>
+                ) : !myTeam && canJoin ? (
+                  <Button
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    variant={isFull || isLocked ? 'outline' : 'light'}
+                    disabled={busy !== null || isFull || isLocked}
+                    onClick={() => run(joinKey, () => joinTeam(me, team.id), setListError, "Couldn't join that team. Please try again.")}
+                  >
+                    {isLocked ? 'Locked' : isFull ? 'Full' : busy === joinKey ? 'Joining...' : 'Join team'}
+                  </Button>
+                ) : null;
+                return (
+                  <li
+                    key={team.id}
+                    className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-4 sm:flex sm:gap-6 ${
+                      isMine ? 'bg-[#273f87]/40' : 'bg-white/[0.02] hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <h3 className="col-start-1 row-start-1 min-w-0 truncate font-display text-lg font-semibold sm:order-1 sm:w-56 sm:shrink-0">
+                      {teamDisplayName(team)}
+                    </h3>
+                    <p className="col-span-2 row-start-2 min-w-0 text-sm text-[#9aa0b4] sm:order-2 sm:flex-1 sm:truncate sm:text-[#f6f4ee]/85">
+                      {team.members.length > 0
+                        ? // Leader first and in gold; the rest in join order.
+                          [...team.members]
+                            .sort((x, y) => Number(y.uid === team.leaderUid) - Number(x.uid === team.leaderUid))
+                            .map((member, index) => (
+                              <React.Fragment key={member.uid}>
+                                {index > 0 && ', '}
+                                {member.uid === team.leaderUid ? (
+                                  <span className="font-semibold text-[#d9b45a]">
+                                    {member.name}
+                                    <span className="sr-only"> (leader)</span>
+                                  </span>
+                                ) : (
+                                  member.name
+                                )}
+                              </React.Fragment>
+                            ))
+                        : 'No members yet'}
+                    </p>
+                    <div className="col-start-2 row-start-1 justify-self-end sm:order-3 sm:w-28 sm:shrink-0">
+                      <span
+                        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          isFull || isLocked ? 'bg-white/10 text-[#9aa0b4]' : 'bg-[#fcd20f]/15 text-[#fcd20f]'
+                        }`}
                       >
-                        {isLocked ? 'Locked' : isFull ? 'Full' : busy === joinKey ? 'Joining...' : 'Join team'}
-                      </Button>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                        {isLocked ? 'Locked · ' : ''}{team.members.length}/{MAX_TEAM_SIZE}
+                        <span className="sm:hidden"> spots</span>
+                      </span>
+                    </div>
+                    <div className={`col-span-2 row-start-3 mt-2 sm:order-4 sm:mt-0 sm:w-28 sm:shrink-0 sm:text-right ${action ? '' : 'hidden sm:block'}`}>
+                      {action}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
       </section>
     </div>
