@@ -149,11 +149,12 @@ const TeamSection: React.FC<TeamSectionProps> = ({ me, myTeam, teams, canJoin, n
                       {member.name.charAt(0).toUpperCase()}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">
-                        {member.name}
-                        {isYou && <span className="ml-2 text-xs font-semibold text-[#fcd20f]">You</span>}
+                      {/* The name shortens with "…" but the You/Leader tags always stay visible */}
+                      <span className="flex items-baseline gap-2 font-medium">
+                        <span className="truncate">{member.name}</span>
+                        {isYou && <span className="shrink-0 text-xs font-semibold text-[#fcd20f]">You</span>}
                         {member.uid === myTeam.leaderUid && (
-                          <span className="ml-2 text-xs font-semibold text-[#9fb4f0]">Leader</span>
+                          <span className="shrink-0 text-xs font-semibold text-[#9fb4f0]">Leader</span>
                         )}
                       </span>
                       <span className="block truncate text-sm text-[#9aa0b4]">{member.email}</span>

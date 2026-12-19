@@ -69,7 +69,7 @@ const RegistrationModal: React.FC<RegistrationModalProps> = ({ registration, onC
             </div>
             <div>
               <p className="text-sm text-[#7d849b]">Email</p>
-              <p className="text-lg font-medium">{registration.email}</p>
+              <p className="text-lg font-medium [overflow-wrap:anywhere]">{registration.email}</p>
             </div>
           </div>
 

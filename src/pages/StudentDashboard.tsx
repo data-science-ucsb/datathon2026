@@ -257,7 +257,8 @@ const StudentDashboard: React.FC<StudentDashboardProps> = ({ userRegistration, c
                   <>
                     <div>
                       <h2 className="font-display text-2xl font-semibold tracking-tight">You're registered</h2>
-                      <p className="mt-1 text-[#5b6070]">
+                      {/* overflow-wrap:anywhere lets a long email break instead of widening the page on phones */}
+                      <p className="mt-1 text-[#5b6070] [overflow-wrap:anywhere]">
                         {userTeam
                           ? `You're on ${teamDisplayName(userTeam)}. On event day, check in with ${userRegistration.email}.`
                           : `Next, join or start a team. On event day, check in with ${userRegistration.email}.`}
